@@ -116,6 +116,28 @@ result = run_training_loop(
 `MockEvalBackend` scores are explicit fixtures. They prove that gate wiring works;
 they are not eval results and must never be quoted as model performance.
 
+## Real backend adapters (implemented)
+
+`practicum.loop.backends` ships the production-side implementations behind the
+same narrow ports, stdlib-only in the core package:
+
+- `OpenAISuiteEvalBackend` — the real eval gate. Runs the golden suite through
+  the actual solver path against any OpenAI-compatible endpoint and measures
+  pass^k = fraction of tasks solved in at least one of k independent attempts.
+  Attempt evidence digests are threaded into the report.
+- `VLLMServingBackend` — spawns `vllm serve` (speculative/prefix-caching flags
+  in config, not code) or health-checks an external endpoint; `shutdown` owns
+  process cleanup so discarded candidates never leak GPUs.
+- `SubprocessTrainingBackend` — orchestrates an external trainer command
+  (torch/trl live in the pod environment, never in this package) and digests
+  the output directory into a content-addressed `CheckpointRef`.
+
+The `practicum loop` CLI runs the whole control plane offline with mocks by
+default, or real backends with `--backend-config runpod/loop-backend-config.json`.
+The RunPod executable bundle (trainers, serve script, pinned environment,
+step-by-step runbook) lives in `runpod/`; component rationale lives in
+`docs/component-selection.md`.
+
 ## Slice plan
 
 1. Slice 1: spine schemas + one full mock path through the loop, offline, in CI. **Implemented.**

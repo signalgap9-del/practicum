@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from collections.abc import Sequence
 from importlib.resources import files
@@ -14,6 +15,7 @@ from .api import inspect_task, validate_task, verify_workspace
 from .errors import PracticumError
 from .evidence import write_json
 from .hashing import canonical_json
+from .loop.pipeline import run_training_loop
 from .models import Status
 from .providers.external_cli import ExternalCLIProvider
 from .providers.mock import MockRepairProvider
@@ -114,6 +116,30 @@ def build_parser() -> argparse.ArgumentParser:
     replay.add_argument("bundle", type=Path, help="evidence bundle directory or evidence.json")
     replay.add_argument("--out", type=Path, default=None, help="directory for replay.json/report (default: bundle directory)")
     _add_format_argument(replay)
+
+    loop = subparsers.add_parser(
+        "loop",
+        help="run the training loop (offline mock backends by default; real backends via --backend-config)",
+    )
+    loop.add_argument("--evidence", type=Path, action="append", required=True, help="evidence bundle dir or evidence.json; repeatable")
+    loop.add_argument("--golden-suite", type=Path, required=True, help="held-out eval suite (must be task-disjoint from evidence)")
+    loop.add_argument("--out", type=Path, default=Path(".practicum/loop"), help="loop output directory (default: .practicum/loop)")
+    loop.add_argument("--base-model", required=True, help="base model identifier recorded in the checkpoint reference")
+    loop.add_argument("--baseline-pass-at-k", type=float, required=True, help="previous round pass^k the candidate must strictly beat")
+    loop.add_argument("--min-improvement", type=float, default=0.0, help="minimum pass^k delta required for promotion (default: 0)")
+    loop.add_argument(
+        "--mock-pass-at-k",
+        type=float,
+        default=1.0,
+        help="offline fixture score for the mock eval backend (default: 1.0); never a real model result",
+    )
+    loop.add_argument(
+        "--backend-config",
+        type=Path,
+        default=None,
+        help="JSON file selecting real backends: keys training_command (list), serving (object), eval (object with model)",
+    )
+    _add_format_argument(loop)
     return parser
 
 
@@ -372,6 +398,78 @@ def _replay_command(args: argparse.Namespace) -> int:
     )
 
 
+def _loop_command(args: argparse.Namespace) -> int:
+    training_backend = None
+    eval_backend = None
+    serving_backend = None
+    training_config: dict[str, Any] = {}
+    eval_config: dict[str, Any] = {}
+    serving_config: dict[str, Any] = {}
+    backend_mode = "mock"
+
+    if args.backend_config is not None:
+        raw = json.loads(args.backend_config.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            raise ValueError("backend config must be a JSON object")
+        from .loop.backends import (
+            OpenAISuiteEvalBackend,
+            SubprocessTrainingBackend,
+            VLLMServingBackend,
+        )
+
+        backend_mode = "real"
+        command = raw.get("training_command")
+        if command is not None:
+            training_backend = SubprocessTrainingBackend(command=command)
+        serving_config = dict(raw.get("serving") or {})
+        eval_config = dict(raw.get("eval") or {})
+        training_config = dict(raw.get("training") or {})
+        serving_backend = VLLMServingBackend()
+        eval_model = eval_config.pop("model", None)
+        eval_backend = OpenAISuiteEvalBackend(model=eval_model)
+    else:
+        from .loop.mocks import MockEvalBackend
+
+        eval_backend = MockEvalBackend(pass_at_k=args.mock_pass_at_k)
+
+    loop_result = run_training_loop(
+        evidence_paths=list(args.evidence),
+        golden_suite_path=args.golden_suite,
+        out_dir=args.out,
+        base_model=args.base_model,
+        baseline_scores={"pass_at_k": args.baseline_pass_at_k},
+        min_improvement=args.min_improvement,
+        training_backend=training_backend,
+        eval_backend=eval_backend,
+        serving_backend=serving_backend,
+        training_config=training_config,
+        eval_config=eval_config,
+        serving_config=serving_config,
+    )
+    result = loop_result.to_dict()
+    result["backend_mode"] = backend_mode
+    if backend_mode == "mock":
+        result["mock_fixture_warning"] = (
+            "mock eval scores are deterministic fixtures exercising control-plane wiring; "
+            "they are not model-quality measurements"
+        )
+    decision = loop_result.decision
+    return _emit(
+        args,
+        result=result,
+        ok=True,
+        exit_code=0,
+        text_lines=[
+            f"practicum loop: decision={decision} backend_mode={backend_mode}",
+            f"baseline_pass^k={args.baseline_pass_at_k} scores in {args.out / 'eval-report.json'}",
+            f"dataset={args.out / 'dataset.json'}",
+            f"loop_evidence={args.out / 'loop-evidence.json'}",
+            "promotion means the strict regression gate passed; discard means serving was shut down." if decision == "discarded"
+            else "candidate promoted; endpoint recorded in loop evidence.",
+        ],
+    )
+
+
 def _error_payload(command: str, exc: BaseException) -> dict[str, Any]:
     return _envelope(
         command,
@@ -406,6 +504,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _schema_command(args)
         if args.command == "replay":
             return _replay_command(args)
+        if args.command == "loop":
+            return _loop_command(args)
     except (PracticumError, OSError, ValueError) as exc:
         if getattr(args, "format", "text") == "json":
             sys.stdout.write(canonical_json(_error_payload(args.command, exc), pretty=True))

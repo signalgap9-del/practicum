@@ -38,7 +38,7 @@ jobs:
         run: python -m compileall -q src/practicum
 
       - name: Lint
-        run: ruff check --no-cache src tests examples/fake_external_agent.py
+        run: ruff check --no-cache src tests runpod examples/fake_external_agent.py
 
       - name: Test
         run: python -m pytest

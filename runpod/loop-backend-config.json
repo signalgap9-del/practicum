@@ -1,0 +1,23 @@
+{
+  "training_command": [
+    "python", "runpod/train_sft.py",
+    "--dataset", "{dataset_path}",
+    "--base-model", "{base_model}",
+    "--output-dir", "{output_dir}",
+    "--config", "examples/loop-configs/qwen3-30b-a3b-moe-lora.json"
+  ],
+  "training": {},
+  "serving": {
+    "port": 8000,
+    "startup_timeout_s": 1200,
+    "served_model_name": "practicum-candidate",
+    "speculative_decoding": {"method": "ngram", "num_speculative_tokens": 5, "prompt_lookup_max": 4, "prompt_lookup_min": 1},
+    "max_model_len": 32768,
+    "gpu_memory_utilization": 0.9
+  },
+  "eval": {
+    "model": "practicum-candidate",
+    "k": 1,
+    "workdir": "/workspace/eval-runs"
+  }
+}
