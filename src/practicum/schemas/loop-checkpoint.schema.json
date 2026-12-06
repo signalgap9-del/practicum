@@ -1,0 +1,43 @@
+{
+  "$id": "https://practicum.dev/schemas/loop-checkpoint.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "checkpoint": {
+      "properties": {
+        "base_model": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "dataset_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "uri": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "uri",
+        "digest",
+        "base_model",
+        "dataset_digest"
+      ],
+      "type": "object"
+    },
+    "schema_version": {
+      "const": "practicum.loop-checkpoint/v1alpha1"
+    }
+  },
+  "required": [
+    "schema_version",
+    "checkpoint"
+  ],
+  "title": "Content-addressed training checkpoint reference",
+  "type": "object"
+}

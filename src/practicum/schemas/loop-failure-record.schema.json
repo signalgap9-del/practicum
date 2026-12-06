@@ -1,0 +1,53 @@
+{
+  "$id": "https://practicum.dev/schemas/loop-failure-record.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "correction": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "failure": {
+      "type": "object"
+    },
+    "record_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "practicum.loop-failure-record/v1alpha1"
+    },
+    "task_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "taxonomy": {
+      "items": {
+        "enum": [
+          "provider_error",
+          "patch_apply_error",
+          "unsafe_patch",
+          "no_candidate",
+          "verifier_incomplete",
+          "zero_pass_verification",
+          "partial_repair",
+          "other"
+        ]
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "task_id",
+    "taxonomy",
+    "failure",
+    "correction",
+    "record_digest"
+  ],
+  "title": "Classified solver failure record",
+  "type": "object"
+}

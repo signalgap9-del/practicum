@@ -1,0 +1,79 @@
+{
+  "$id": "https://practicum.dev/schemas/loop-dataset.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "examples": {
+      "items": {
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "provenance": {
+      "properties": {
+        "correction_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "duplicate_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "example_count": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "positive_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "skipped_correction_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "source_evidence_digests": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "source_trace_digests": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "train_task_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "train_task_ids",
+        "example_count",
+        "positive_count",
+        "correction_count",
+        "source_trace_digests",
+        "source_evidence_digests"
+      ],
+      "type": "object"
+    },
+    "schema_version": {
+      "const": "practicum.loop-dataset/v1alpha1"
+    }
+  },
+  "required": [
+    "schema_version",
+    "provenance",
+    "examples"
+  ],
+  "title": "Verification-filtered post-training dataset artifact",
+  "type": "object"
+}
