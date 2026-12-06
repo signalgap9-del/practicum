@@ -42,8 +42,15 @@ practicum run --suite fixtures/infra-config --out .practicum/round0 \
 Record round-0 baseline pass^k: count solved/total in the suite summary.
 This number is the `--baseline-pass-at-k` for round 1. Kill the server after.
 
-IMPORTANT CONTAMINATION RULE: copy a disjoint subset of tasks aside as the
-golden eval suite BEFORE generating training evidence. Never let the same
+IMPORTANT CONTAMINATION RULE: split the golden eval suite BEFORE generating
+training evidence — mechanized, not manual:
+
+```bash
+python runpod/split_golden.py --suite fixtures/infra-config   --golden-out /workspace/golden-suite --golden-count 2
+```
+
+Everything not copied is fair game for training evidence; the manifest pins
+which side each task is on. Never let the same
 task_id appear in both. The pipeline hard-fails on overlap, but split first
 so you have eval tasks left at all.
 
