@@ -54,6 +54,7 @@ jobs:
         with:
           name: practicum-evidence-${{ matrix.os }}-${{ matrix.python-version }}
           path: .practicum/
+          include-hidden-files: true
           if-no-files-found: error
 
   package:

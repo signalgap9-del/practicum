@@ -29,7 +29,8 @@ def test_patch_preserves_final_newline_state(tmp_path: Path) -> None:
     assert "\\ No newline at end of file" in diff
 
     assert apply_unified_diff(tmp_path, diff) == ["nonewline.txt"]
-    assert target.read_text(encoding="utf-8", newline="") == "alpha\nbeta"
+    with target.open("r", encoding="utf-8", newline="") as handle:
+        assert handle.read() == "alpha\nbeta"
 
 
 def test_create_and_delete_file_patch(tmp_path: Path) -> None:
