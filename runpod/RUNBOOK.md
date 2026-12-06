@@ -103,6 +103,18 @@ degenerate into repetition early, check router health. The profile
 The router is frozen by the LoRA config (adapters on attention/expert FFN
 projections only) — do not unfreeze it in slice 2.
 
+## 7b. Publishing to HuggingFace Hub (optional sharing step)
+
+The loop digests are the provenance of record; the Hub is distribution only:
+
+```bash
+huggingface-cli upload <your-org>/practicum-qwen-moe-r1 /workspace/ckpt-r1   --commit-message "round 1; dataset digest in training-meta.json"
+huggingface-cli upload <your-org>/practicum-loop-datasets .practicum/loop-round1/dataset.json
+```
+
+Always cite the loop-evidence digest chain next to any Hub link — a Hub
+revision without the evidence chain is an unverifiable artifact.
+
 ## 7. What to report
 
 Only numbers with replay evidence: the loop-evidence.json digest chain plus
