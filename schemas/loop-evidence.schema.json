@@ -1,0 +1,126 @@
+{
+  "$id": "https://practicum.dev/schemas/loop-evidence.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "artifacts": {
+      "type": "object"
+    },
+    "base_model": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "checkpoint": {
+      "type": "object"
+    },
+    "contamination_guard": {
+      "properties": {
+        "enforced": {
+          "const": true
+        },
+        "granularity": {
+          "const": "task_id"
+        },
+        "train_eval_overlap": {
+          "maxItems": 0,
+          "type": "array"
+        }
+      },
+      "required": [
+        "enforced",
+        "granularity",
+        "train_eval_overlap"
+      ],
+      "type": "object"
+    },
+    "dataset": {
+      "type": "object"
+    },
+    "decision": {
+      "enum": [
+        "promoted",
+        "discarded"
+      ]
+    },
+    "digests": {
+      "properties": {
+        "checkpoint": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "dataset": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "eval_config": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "eval_report": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "eval_suite": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "failure_collection": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "serving_config": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "training_config": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "failure_collection",
+        "dataset",
+        "eval_suite",
+        "checkpoint",
+        "eval_report"
+      ],
+      "type": "object"
+    },
+    "evaluation": {
+      "type": "object"
+    },
+    "mode": {
+      "enum": [
+        "mock",
+        "custom-backends"
+      ]
+    },
+    "notes": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "practicum.loop-evidence/v1alpha1"
+    },
+    "serving": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "mode",
+    "decision",
+    "base_model",
+    "dataset",
+    "evaluation",
+    "checkpoint",
+    "serving",
+    "contamination_guard",
+    "digests",
+    "artifacts"
+  ],
+  "title": "Training-loop evidence artifact with digest chain",
+  "type": "object"
+}

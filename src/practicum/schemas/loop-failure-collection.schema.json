@@ -1,0 +1,27 @@
+{
+  "$id": "https://practicum.dev/schemas/loop-failure-collection.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "failure_count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "failures": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "practicum.loop-failure-collection/v1alpha1"
+    }
+  },
+  "required": [
+    "schema_version",
+    "failure_count",
+    "failures"
+  ],
+  "title": "Classified solver failure collection artifact",
+  "type": "object"
+}

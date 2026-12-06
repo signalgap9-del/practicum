@@ -37,3 +37,7 @@ class EvidenceError(PracticumError, ValueError):
 
 class ReplayError(PracticumError):
     """An evidence bundle cannot be replayed."""
+
+
+class LoopContaminationError(PracticumError, ValueError):
+    """Training and evaluation data overlap at task granularity."""

@@ -1,0 +1,60 @@
+{
+  "$id": "https://practicum.dev/schemas/loop-training-example.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "chosen": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "example_id": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "positive",
+        "correction"
+      ]
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "prompt": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "rejected": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema_version": {
+      "const": "practicum.loop-training-example/v1alpha1"
+    },
+    "source_trace_digests": {
+      "items": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "task_id": {
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "example_id",
+    "task_id",
+    "kind",
+    "prompt",
+    "chosen",
+    "source_trace_digests"
+  ],
+  "title": "Post-training positive or correction example",
+  "type": "object"
+}

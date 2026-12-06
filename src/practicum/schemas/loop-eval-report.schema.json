@@ -1,0 +1,59 @@
+{
+  "$id": "https://practicum.dev/schemas/loop-eval-report.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "report": {
+      "properties": {
+        "details": {
+          "type": "object"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "report_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "sample_count": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "scores": {
+          "properties": {
+            "pass_at_k": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "pass_at_k"
+          ],
+          "type": "object"
+        },
+        "suite": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "suite",
+        "scores",
+        "passed",
+        "sample_count",
+        "report_digest"
+      ],
+      "type": "object"
+    },
+    "schema_version": {
+      "const": "practicum.loop-eval-report/v1alpha1"
+    }
+  },
+  "required": [
+    "schema_version",
+    "report"
+  ],
+  "title": "Regression-gated evaluation report artifact",
+  "type": "object"
+}
