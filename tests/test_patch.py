@@ -8,6 +8,7 @@ from practicum.errors import PatchApplyError, PatchSafetyError, PatchSyntaxError
 from practicum.patch import (
     apply_unified_diff,
     make_file_update_patch,
+    make_multi_file_change_patch,
     parse_unified_diff,
 )
 
@@ -51,6 +52,23 @@ def test_create_and_delete_file_patch(tmp_path: Path) -> None:
 """
     assert apply_unified_diff(tmp_path, delete) == ["new.txt"]
     assert not (tmp_path / "new.txt").exists()
+
+
+def test_generated_multi_file_change_patch_create_modify_delete_roundtrip(tmp_path: Path) -> None:
+    (tmp_path / "modify.txt").write_text("old\n", encoding="utf-8")
+    (tmp_path / "delete.txt").write_text("gone\n", encoding="utf-8")
+    diff = make_multi_file_change_patch(
+        {
+            "create.txt": (None, "created\n"),
+            "modify.txt": ("old\n", "new\n"),
+            "delete.txt": ("gone\n", None),
+        }
+    )
+
+    assert apply_unified_diff(tmp_path, diff) == ["create.txt", "delete.txt", "modify.txt"]
+    assert (tmp_path / "create.txt").read_text(encoding="utf-8") == "created\n"
+    assert (tmp_path / "modify.txt").read_text(encoding="utf-8") == "new\n"
+    assert not (tmp_path / "delete.txt").exists()
 
 
 def test_traversal_patch_is_rejected_before_write(tmp_path: Path) -> None:

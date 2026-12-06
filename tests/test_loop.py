@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
+import socket
 import sys
+import urllib.request
 from collections import Counter
 from pathlib import Path
 
@@ -16,6 +19,8 @@ from practicum.loop import (
     MockEvalBackend,
     MockSandboxBackend,
     MockServingBackend,
+    SolverTrace,
+    build_post_training_dataset,
     run_training_loop,
 )
 from practicum.models import PatchProposal
@@ -109,6 +114,7 @@ def test_mock_loop_promotes_improved_checkpoint_and_hashes_evidence_chain(
     assert kinds == {"positive": 1, "correction": 1}
     correction = next(example for example in dataset["examples"] if example["kind"] == "correction")
     assert correction["rejected"] != correction["chosen"]
+    assert "-FROM python:latest" in correction["chosen"]
     assert correction["source_trace_digests"]
     for example in dataset["examples"]:
         assert "expectations" not in example["prompt"]
@@ -135,6 +141,52 @@ def test_mock_loop_promotes_improved_checkpoint_and_hashes_evidence_chain(
     jsonschema.validate(_load_json(tmp_path / "loop" / "eval-report.json"), _schema(repo_root, "loop-eval-report"))
     jsonschema.validate(_load_json(tmp_path / "loop" / "checkpoint.json"), _schema(repo_root, "loop-checkpoint"))
     jsonschema.validate(loop_evidence, _schema(repo_root, "loop-evidence"))
+
+
+def test_duplicate_positive_examples_are_content_deduplicated(tmp_path: Path) -> None:
+    trace = SolverTrace(
+        task_id="train-task",
+        prompt='{"task_id":"train-task"}',
+        completion="--- a/x\n+++ b/x\n@@ -1 +1 @@\n-old\n+new\n",
+        verification_passed=True,
+        evidence_digest="a" * 64,
+    )
+
+    build = build_post_training_dataset([trace, trace], [], tmp_path / "dataset.json")
+
+    assert build.provenance.example_count == 1
+    assert build.provenance.positive_count == 1
+    assert build.provenance.duplicate_count == 1
+
+
+def test_mock_loop_needs_no_network_or_api_keys(
+    fixture_suite: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fail_network(*args, **kwargs):  # pragma: no cover - should never be reached
+        raise AssertionError("offline training loop attempted network access")
+
+    monkeypatch.setattr(socket, "create_connection", fail_network)
+    monkeypatch.setattr(socket.socket, "connect", fail_network)
+    monkeypatch.setattr(urllib.request, "urlopen", fail_network)
+    for key in list(os.environ):
+        upper = key.upper()
+        if any(marker in upper for marker in ("API", "TOKEN", "SECRET", "KEY")):
+            monkeypatch.delenv(key, raising=False)
+
+    evidence_path = _training_evidence(fixture_suite, tmp_path)
+    golden_suite = _copy_golden_task(fixture_suite, tmp_path, "dockerfile-add-cmd-missing")
+    result = run_training_loop(
+        evidence_paths=[evidence_path],
+        golden_suite_path=golden_suite,
+        out_dir=tmp_path / "loop",
+        base_model="mock-base/v0",
+        baseline_scores={"pass_at_k": 0.50},
+        eval_backend=MockEvalBackend(pass_at_k=0.75),
+    )
+
+    assert result.decision == "promoted"
 
 
 def test_mock_loop_discards_checkpoint_when_pass_at_k_does_not_improve(
@@ -197,6 +249,36 @@ def test_pipeline_recomputes_regression_gate_instead_of_trusting_backend_pass_fl
     assert result.eval_report.passed is True
     assert result.decision == "discarded"
     assert result.endpoint is None
+
+
+def test_pipeline_rejects_eval_report_without_sha256_digest(
+    fixture_suite: Path,
+    tmp_path: Path,
+) -> None:
+    class InvalidDigestEvalBackend(LenientEvalBackend):
+        def evaluate(self, *, endpoint: str, suite_path: str, config: dict) -> EvalReport:
+            report = super().evaluate(endpoint=endpoint, suite_path=suite_path, config=config)
+            return EvalReport(
+                suite=report.suite,
+                scores=report.scores,
+                passed=report.passed,
+                sample_count=report.sample_count,
+                report_digest="not-a-sha256",
+                details=report.details,
+            )
+
+    evidence_path = _training_evidence(fixture_suite, tmp_path)
+    golden_suite = _copy_golden_task(fixture_suite, tmp_path, "dockerfile-add-cmd-missing")
+
+    with pytest.raises(ValueError, match="report_digest"):
+        run_training_loop(
+            evidence_paths=[evidence_path],
+            golden_suite_path=golden_suite,
+            out_dir=tmp_path / "loop",
+            base_model="mock-base/v0",
+            baseline_scores={"pass_at_k": 0.50},
+            eval_backend=InvalidDigestEvalBackend(),
+        )
 
 
 def test_loop_artifacts_are_deterministic_for_identical_inputs(

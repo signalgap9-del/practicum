@@ -10,7 +10,12 @@ from typing import Any
 
 from practicum.errors import LoopContaminationError
 from practicum.evidence import load_evidence_bundle, write_json
-from practicum.hashing import canonical_json, hash_directory, sha256_file
+from practicum.hashing import (
+    canonical_json,
+    hash_directory,
+    scan_regular_files,
+    sha256_file,
+)
 from practicum.loop.mocks import (
     MockEvalBackend,
     MockServingBackend,
@@ -35,9 +40,11 @@ from practicum.loop.spine import (
     SolverTrace,
     TrainingExample,
     canonical_digest,
+    require_sha256,
 )
+from practicum.patch import make_multi_file_change_patch
 from practicum.runner import discover_tasks
-from practicum.task import load_task
+from practicum.task import load_task, task_from_evidence
 
 
 @dataclass(frozen=True)
@@ -129,33 +136,62 @@ def _trace_from_iteration(
     )
 
 
-def _solver_prompt(task_spec: Mapping[str, Any]) -> str:
-    """Reconstruct the provider-visible task view embedded in evidence.
-
-    Evidence intentionally embeds the author/verifier spec for replay.  Training
-    prompts must not inherit that oracle surface, so this rebuilds only the
-    fields present in ``SolverTask.to_dict()``.
-    """
-
-    input_section = task_spec.get("input")
-    solver_section = task_spec.get("solver")
-    if not isinstance(input_section, Mapping) or not isinstance(input_section.get("files"), list):
-        raise TypeError("evidence task.spec input.files must be a list")
-    if not isinstance(solver_section, Mapping):
-        raise TypeError("evidence task.spec solver must be a mapping")
-    solver_view = {
-        "task_id": task_spec.get("id"),
-        "kind": task_spec.get("kind"),
-        "title": task_spec.get("title"),
-        "summary": task_spec.get("summary"),
-        "input_files": list(input_section["files"]),
-        "goal": task_spec.get("goal"),
-        "max_iterations": solver_section.get("max_iterations"),
-    }
-    return canonical_json(solver_view, pretty=False)
+def _read_text_tree(root: Path) -> dict[str, str]:
+    files: dict[str, str] = {}
+    for rel in scan_regular_files(root, purpose="evidence artifact tree"):
+        path = root.joinpath(*rel.split("/"))
+        try:
+            files[rel] = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError as exc:
+            raise ValueError(f"evidence artifact {rel!r} is not valid UTF-8 text") from exc
+    return files
 
 
-def _collect_from_evidence(evidence: Mapping[str, Any], *, evidence_digest: str) -> CollectedLoopInputs:
+def _verified_final_trace(
+    *,
+    bundle_dir: Path,
+    task_id: str,
+    prompt: str,
+    evidence: Mapping[str, Any],
+    evidence_digest: str,
+) -> SolverTrace | None:
+    verification = evidence.get("verification")
+    if not isinstance(verification, Mapping) or verification.get("passed") is not True:
+        return None
+    input_root = bundle_dir / "artifacts" / "input"
+    final_root = bundle_dir / "artifacts" / "final"
+    if not input_root.is_dir() or not final_root.is_dir():
+        raise ValueError("solved evidence must contain artifacts/input and artifacts/final")
+    before = _read_text_tree(input_root)
+    after = _read_text_tree(final_root)
+    updates: dict[str, tuple[str | None, str | None]] = {}
+    for rel in sorted(set(before) | set(after)):
+        old_text = before.get(rel)
+        new_text = after.get(rel)
+        if old_text != new_text:
+            updates[rel] = (old_text, new_text)
+    completion = make_multi_file_change_patch(updates) if updates else ""
+    if not completion.strip():
+        return None
+    return SolverTrace(
+        task_id=task_id,
+        prompt=prompt,
+        completion=completion,
+        verification_passed=True,
+        evidence_digest=evidence_digest,
+        metadata={
+            "normalization": "original-input-to-verified-final",
+            "verification_score": verification.get("score"),
+        },
+    )
+
+
+def _collect_from_evidence(
+    evidence: Mapping[str, Any],
+    *,
+    bundle_dir: Path,
+    evidence_digest: str,
+) -> CollectedLoopInputs:
     task = evidence.get("task")
     if not isinstance(task, Mapping) or not isinstance(task.get("id"), str) or not task["id"].strip():
         raise ValueError("evidence task.id must be a non-empty string")
@@ -166,7 +202,7 @@ def _collect_from_evidence(evidence: Mapping[str, Any], *, evidence_digest: str)
     if not isinstance(iterations, list):
         raise TypeError("evidence iterations must be a list")
 
-    prompt = _solver_prompt(task_spec)
+    prompt = canonical_json(task_from_evidence(task_spec).solver_view().to_dict(), pretty=False)
     traces: list[SolverTrace] = []
     failure_records: list[FailureRecord] = []
     for raw_iteration in iterations:
@@ -181,17 +217,17 @@ def _collect_from_evidence(evidence: Mapping[str, Any], *, evidence_digest: str)
             )
         )
 
+    positive_trace = _verified_final_trace(
+        bundle_dir=bundle_dir,
+        task_id=task["id"],
+        prompt=prompt,
+        evidence=evidence,
+        evidence_digest=evidence_digest,
+    )
     for index, trace in enumerate(traces):
         if trace.verification_passed:
             continue
-        correction = next(
-            (
-                later
-                for later in traces[index + 1 :]
-                if later.verification_passed and later.completion.strip()
-            ),
-            None,
-        )
+        correction = positive_trace if index == 0 else None
         failure_records.append(
             FailureRecord(
                 failure=trace,
@@ -200,7 +236,7 @@ def _collect_from_evidence(evidence: Mapping[str, Any], *, evidence_digest: str)
             )
         )
 
-    positive_traces = tuple(trace for trace in traces if trace.verification_passed and trace.completion.strip())
+    positive_traces = (positive_trace,) if positive_trace is not None else ()
     return CollectedLoopInputs(positive_traces=positive_traces, failure_records=tuple(failure_records))
 
 
@@ -212,9 +248,9 @@ def collect_loop_inputs(evidence_paths: Sequence[str | Path]) -> CollectedLoopIn
     positive_by_digest: dict[str, SolverTrace] = {}
     failures_by_digest: dict[str, FailureRecord] = {}
     for reference in sorted((Path(path) for path in evidence_paths), key=lambda path: str(path)):
-        _bundle_dir, evidence = load_evidence_bundle(reference)
+        bundle_dir, evidence = load_evidence_bundle(reference)
         evidence_digest = canonical_digest(evidence)
-        collected = _collect_from_evidence(evidence, evidence_digest=evidence_digest)
+        collected = _collect_from_evidence(evidence, bundle_dir=bundle_dir, evidence_digest=evidence_digest)
         for trace in collected.positive_traces:
             positive_by_digest.setdefault(trace.digest, trace)
         for record in collected.failure_records:
@@ -438,6 +474,25 @@ def _artifact_entry(path: Path) -> dict[str, Any]:
     }
 
 
+def _validate_checkpoint_contract(checkpoint: CheckpointRef) -> None:
+    if not isinstance(checkpoint.uri, str) or not checkpoint.uri.strip():
+        raise ValueError("checkpoint uri must be a non-empty string")
+    if not isinstance(checkpoint.base_model, str) or not checkpoint.base_model.strip():
+        raise ValueError("checkpoint base_model must be a non-empty string")
+    require_sha256(checkpoint.digest, "checkpoint digest")
+    require_sha256(checkpoint.dataset_digest, "checkpoint dataset_digest")
+
+
+def _validate_eval_report_contract(report: EvalReport) -> None:
+    if not isinstance(report.suite, str) or not report.suite.strip():
+        raise ValueError("eval report suite must be a non-empty string")
+    if not isinstance(report.passed, bool):
+        raise TypeError("eval report passed must be a bool")
+    if isinstance(report.sample_count, bool) or not isinstance(report.sample_count, int) or report.sample_count < 1:
+        raise ValueError("eval report sample_count must be a positive integer")
+    require_sha256(report.report_digest, "eval report report_digest")
+
+
 def _pass_at_k(report: EvalReport) -> float:
     value = report.scores.get("pass_at_k")
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
@@ -502,18 +557,22 @@ def run_training_loop(
         base_model=base_model,
         config=training_config_dict,
     )
+    _validate_checkpoint_contract(checkpoint)
     evaluation_endpoint = serving_backend.serve(checkpoint, config=serving_config_dict)
+    if not isinstance(evaluation_endpoint, str) or not evaluation_endpoint.strip():
+        raise ValueError("serving backend must return a non-empty endpoint string")
     try:
         report = eval_backend.evaluate(
             endpoint=evaluation_endpoint,
             suite_path=str(golden_suite_path),
             config=eval_config_dict,
         )
+        _validate_eval_report_contract(report)
+        candidate_pass_at_k = _pass_at_k(report)
     except Exception:
         serving_backend.shutdown()
         raise
 
-    candidate_pass_at_k = _pass_at_k(report)
     gate_passed = _regression_gate_passed(candidate_pass_at_k, baseline, float(min_improvement))
     if gate_passed:
         decision = "promoted"

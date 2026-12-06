@@ -52,7 +52,7 @@ def _require_nonempty_string(value: Any, field_name: str) -> str:
     return value
 
 
-def _require_sha256(value: Any, field_name: str) -> str:
+def require_sha256(value: Any, field_name: str) -> str:
     if not isinstance(value, str) or not _SHA256_RE.fullmatch(value):
         raise ValueError(f"{field_name} must be a lowercase SHA-256 hex digest")
     return value
@@ -96,7 +96,7 @@ class SolverTrace:
             raise TypeError("trace completion must be a string")
         if not isinstance(self.verification_passed, bool):
             raise TypeError("trace verification_passed must be a bool")
-        _require_sha256(self.evidence_digest, "trace evidence_digest")
+        require_sha256(self.evidence_digest, "trace evidence_digest")
         _require_mapping(self.metadata, "trace metadata")
 
     @property
@@ -207,7 +207,7 @@ class TrainingExample:
         if not self.source_trace_digests:
             raise ValueError("example source_trace_digests must not be empty")
         for digest in self.source_trace_digests:
-            _require_sha256(digest, "example source trace digest")
+            require_sha256(digest, "example source trace digest")
         if len(self.source_trace_digests) != len(set(self.source_trace_digests)):
             raise ValueError("example source_trace_digests must not contain duplicates")
         if self.kind == "correction" and len(self.source_trace_digests) < 2:
@@ -260,7 +260,7 @@ class DatasetProvenance:
     source_evidence_digests: tuple[str, ...]
 
     def __post_init__(self) -> None:
-        _require_sha256(self.dataset_digest, "dataset digest")
+        require_sha256(self.dataset_digest, "dataset digest")
         object.__setattr__(self, "train_task_ids", tuple(sorted(self.train_task_ids)))
         object.__setattr__(self, "source_trace_digests", tuple(sorted(self.source_trace_digests)))
         object.__setattr__(self, "source_evidence_digests", tuple(sorted(self.source_evidence_digests)))
@@ -279,9 +279,9 @@ class DatasetProvenance:
         if self.example_count != self.positive_count + self.correction_count:
             raise ValueError("example_count must equal positive_count plus correction_count")
         for digest in self.source_trace_digests:
-            _require_sha256(digest, "source trace digest")
+            require_sha256(digest, "source trace digest")
         for digest in self.source_evidence_digests:
-            _require_sha256(digest, "source evidence digest")
+            require_sha256(digest, "source evidence digest")
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -306,7 +306,7 @@ class EvalProvenance:
     task_ids: tuple[str, ...]
 
     def __post_init__(self) -> None:
-        _require_sha256(self.suite_digest, "eval suite digest")
+        require_sha256(self.suite_digest, "eval suite digest")
         object.__setattr__(self, "task_ids", tuple(sorted(self.task_ids)))
         _unique_strings(self.task_ids, "eval task_ids")
         if not self.task_ids:

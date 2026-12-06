@@ -33,6 +33,8 @@ Applied agent systems often fail at the seam between a plausible model answer an
 
 The deterministic mock provider is intentionally narrow. It exists to exercise the harness offline. It is not presented as intelligence or as a quality measurement.
 
+A slice-1 post-training control-plane spine is also implemented under `practicum.loop`: evidence bundles become solver-visible traces, classified failures, verification-filtered positive/correction datasets, digest-only mock checkpoints, strict pass^k promotion gates, and replayable loop evidence. It is offline wiring only; real TRL/inspect_ai/vLLM backends are the next slice. See `docs/training-loop-architecture.md`.
+
 ## Ecosystem integration posture
 
 The project is designed to be useful to AI engineers and startups without tying itself to one model vendor or one coding agent:

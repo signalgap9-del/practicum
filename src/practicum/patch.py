@@ -297,29 +297,59 @@ def _emit_hunk_side(prefix: str, lines: list[FileLine], output: list[str]) -> No
             output.append("\\ No newline at end of file\n")
 
 
-def make_file_update_patch(relative_path: str, old_text: str, new_text: str) -> str:
-    """Create a zero-context whole-file unified diff for one modified file.
+def make_file_change_patch(relative_path: str, old_text: str | None, new_text: str | None) -> str:
+    """Create a zero-context whole-file patch for a create/update/delete.
 
-    This helper is used by the deterministic provider.  It exactly represents
-    final-newline state for ordinary text files and returns an empty string when
-    there is no content change.
+    ``None`` represents an absent file.  Empty-file creation/deletion is outside
+    the conservative patch subset and is rejected rather than emitted as a diff
+    the parser cannot consume.
     """
 
     rel = validate_relative_path(relative_path)
+    if old_text is None and new_text is None:
+        raise ValueError("old_text and new_text cannot both be absent")
+    for value, name in ((old_text, "old_text"), (new_text, "new_text")):
+        if value is not None and not isinstance(value, str):
+            raise TypeError(f"{name} must be a string or None")
     if old_text == new_text:
         return ""
-    old_lines = split_file_lines(old_text)
-    new_lines = split_file_lines(new_text)
+    if (old_text is None and new_text == "") or (new_text is None and old_text == ""):
+        raise ValueError("empty-file creation and deletion are unsupported")
+
+    old_lines = split_file_lines(old_text) if old_text is not None else []
+    new_lines = split_file_lines(new_text) if new_text is not None else []
     old_start = 1 if old_lines else 0
     new_start = 1 if new_lines else 0
+    old_header = f"--- a/{rel}\n" if old_text is not None else "--- /dev/null\n"
+    new_header = f"+++ b/{rel}\n" if new_text is not None else "+++ /dev/null\n"
     output = [
-        f"--- a/{rel}\n",
-        f"+++ b/{rel}\n",
+        old_header,
+        new_header,
         f"@@ -{old_start},{len(old_lines)} +{new_start},{len(new_lines)} @@\n",
     ]
-    _emit_hunk_side("-", old_lines, output)
-    _emit_hunk_side("+", new_lines, output)
+    if old_text is not None:
+        _emit_hunk_side("-", old_lines, output)
+    if new_text is not None:
+        _emit_hunk_side("+", new_lines, output)
     return "".join(output)
+
+
+def make_file_update_patch(relative_path: str, old_text: str, new_text: str) -> str:
+    """Create a zero-context whole-file unified diff for one modified file."""
+
+    return make_file_change_patch(relative_path, old_text, new_text)
+
+
+def make_multi_file_change_patch(updates: dict[str, tuple[str | None, str | None]]) -> str:
+    """Create a concatenated patch from ``{path: (old_text_or_none, new_text_or_none)}``."""
+
+    chunks: list[str] = []
+    for rel in sorted(updates):
+        old_text, new_text = updates[rel]
+        chunk = make_file_change_patch(rel, old_text, new_text)
+        if chunk:
+            chunks.append(chunk)
+    return "".join(chunks)
 
 
 def make_multi_file_update_patch(updates: dict[str, tuple[str, str]]) -> str:
