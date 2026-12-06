@@ -346,3 +346,58 @@ def test_mock_sandbox_is_deterministic_and_never_executes_the_command(tmp_path: 
     assert result.exit_code == 0
     assert result.duration_s == 0.0
     assert not created.exists()
+
+
+def test_loop_cli_end_to_end_mock_offline(fixture_suite: Path, tmp_path: Path, capsys) -> None:
+    """The loop CLI runs the full offline control plane in one command."""
+    from practicum.cli import main
+
+    evidence_path = _training_evidence(fixture_suite, tmp_path)
+    golden_suite = _copy_golden_task(fixture_suite, tmp_path, "dockerfile-add-cmd-missing")
+    out_dir = tmp_path / "loop-cli"
+
+    exit_code = main(
+        [
+            "loop",
+            "--evidence", str(evidence_path),
+            "--golden-suite", str(golden_suite),
+            "--out", str(out_dir),
+            "--base-model", "mock-base/v0",
+            "--baseline-pass-at-k", "0.5",
+            "--format", "json",
+        ]
+    )
+    assert exit_code == 0
+    envelope = json.loads(capsys.readouterr().out)
+    assert envelope["schema_version"] == "practicum.cli-result/v1alpha1"
+    assert envelope["ok"] is True
+    assert envelope["result"]["decision"] == "promoted"
+    assert envelope["result"]["backend_mode"] == "mock"
+    assert "mock_fixture_warning" in envelope["result"]
+    for artifact in ("failures.json", "dataset.json", "checkpoint.json", "eval-report.json", "loop-evidence.json"):
+        assert (out_dir / artifact).is_file(), artifact
+
+
+def test_loop_cli_discard_decision_when_gate_fails(fixture_suite: Path, tmp_path: Path, capsys) -> None:
+    from practicum.cli import main
+
+    evidence_path = _training_evidence(fixture_suite, tmp_path)
+    golden_suite = _copy_golden_task(fixture_suite, tmp_path, "dockerfile-add-cmd-missing")
+    out_dir = tmp_path / "loop-cli-discard"
+
+    exit_code = main(
+        [
+            "loop",
+            "--evidence", str(evidence_path),
+            "--golden-suite", str(golden_suite),
+            "--out", str(out_dir),
+            "--base-model", "mock-base/v0",
+            "--baseline-pass-at-k", "0.5",
+            "--mock-pass-at-k", "0.25",
+            "--format", "json",
+        ]
+    )
+    assert exit_code == 0
+    envelope = json.loads(capsys.readouterr().out)
+    assert envelope["result"]["decision"] == "discarded"
+    assert envelope["result"]["endpoint"] is None

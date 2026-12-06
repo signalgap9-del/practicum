@@ -1,0 +1,10 @@
+# RunPod training/serving environment. Pinned deliberately; refresh pins
+# intentionally after testing, never float to latest. torch comes from the
+# pod template (pytorch 2.x + cuda 12.x image) and is not reinstalled here.
+trl==0.12.1
+peft==0.13.2
+transformers==4.46.3
+datasets==3.1.0
+accelerate==1.1.1
+bitsandbytes==0.44.1
+vllm==0.6.4.post1
