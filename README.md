@@ -33,7 +33,7 @@ Applied agent systems often fail at the seam between a plausible model answer an
 
 The deterministic mock provider is intentionally narrow. It exists to exercise the harness offline. It is not presented as intelligence or as a quality measurement.
 
-A slice-1 post-training control-plane spine is also implemented under `practicum.loop`: evidence bundles become solver-visible traces, classified failures, verification-filtered positive/correction datasets, digest-only mock checkpoints, strict pass^k promotion gates, and replayable loop evidence. It is offline wiring only; real TRL/inspect_ai/vLLM backends are the next slice. See `docs/training-loop-architecture.md`.
+A slice-1 post-training control-plane spine is also implemented under `practicum.loop`: evidence bundles become solver-visible traces, classified failures, verification-filtered positive/correction datasets, digest-only mock checkpoints, strict pass^k promotion gates, and replayable loop evidence. It is offline wiring only; real TRL/inspect_ai/vLLM backends are the next slice. Slice-2 preparation — dense-vs-MoE tracks (Mistral Small 24B vs Qwen3-30B-A3B), MoE routing hazards, and agent-workload serving priorities — is in `docs/moe-posttraining-plan.md` with validated profiles in `examples/loop-configs/`. See `docs/training-loop-architecture.md`.
 
 ## Ecosystem integration posture
 

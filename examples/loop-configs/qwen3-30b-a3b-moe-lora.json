@@ -1,0 +1,69 @@
+{
+  "profile": "practicum.loop-config/v1alpha1",
+  "name": "qwen3-30b-a3b-moe-lora-runpod",
+  "target": "Slice 2 Track B: MoE solver specialist for infra-config patch generation",
+  "training": {
+    "base_model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "method": "lora",
+    "framework": "trl+peft (unsloth optional)",
+    "lora": {
+      "rank": 32,
+      "alpha": 64,
+      "dropout": 0.0,
+      "target_modules": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_up_proj",
+        "down_proj"
+      ],
+      "freeze_router": true,
+      "note": "Never train router/gate weights in slice 2: routing drift collapses expert utilization. Dense expert FFN adapters only."
+    },
+    "seq_len": 8192,
+    "lr": 0.0001,
+    "epochs": 2,
+    "batch_effective": 32,
+    "precision": "bf16 + 4bit base (qlora) or bf16 full-lora on 2xA100-80G",
+    "data": "loop dataset.json positive+correction rows only; eval task_ids excluded by digest guard"
+  },
+  "moe": {
+    "total_params_b": 30.5,
+    "active_params_b": 3.3,
+    "num_experts": 128,
+    "active_experts": 8,
+    "monitor": [
+      "expert_load_balance_per_step",
+      "router_entropy",
+      "aux_loss_if_used"
+    ],
+    "failure_modes": [
+      "expert collapse (few experts dominate)",
+      "routing drift after lora",
+      "tokenizer/language mixing on low-resource langs"
+    ],
+    "reference": "DeepSeek-V3 aux-loss-free balancing (bias-term routing); do not add aux loss blindly, it degrades quality"
+  },
+  "serving": {
+    "engine": "vllm>=0.10",
+    "adapter_port": "openai-compatible /v1, single port per repo architecture",
+    "speculative_decoding": {
+      "method": "ngram",
+      "num_speculative_tokens": 5,
+      "prompt_lookup_max": 4,
+      "why": "agent outputs are repetitive tool calls/diffs: high acceptance, zero draft-model cost"
+    },
+    "chunked_prefill": true,
+    "prefix_caching": true,
+    "why_prefix_caching": "agent loop resends near-identical system+tool prompts every turn",
+    "max_model_len": 32768,
+    "gpu_mem_util": 0.9
+  },
+  "hardware": {
+    "train": "runpod 2xA100-80GB (~$2.5/hr) or 1xH100 NVL; qlora fallback 1xA100-80G",
+    "serve_eval": "1xL40S 48GB fp8 or 1xA100 bf16; eval gate pod can be smaller than train pod",
+    "local_reference_only": "4-16GB VRAM community claims (unsloth UD IQ3 quants + RAM offload) apply to decode-only chat; prefill cost makes them unfit for agent loops. basalt (jesdga95/basalt) is Blackwell-only value; do not benchmark it on A100/H100."
+  },
+  "contamination_guard": "train task_ids must not intersect golden eval suite; enforced by pipeline before train() is called"
+}
