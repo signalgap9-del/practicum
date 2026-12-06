@@ -1,0 +1,44 @@
+{
+  "$id": "https://practicum.dev/schemas/workspace-verification.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "completed": {
+      "type": "boolean"
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "schema_version": {
+      "const": "practicum.workspace-verification/v1alpha1"
+    },
+    "task_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "verification": {
+      "type": "object"
+    },
+    "verification_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "workspace": {
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "task_id",
+    "workspace",
+    "passed",
+    "completed",
+    "verification",
+    "verification_path"
+  ],
+  "title": "Workspace verification report",
+  "type": "object"
+}

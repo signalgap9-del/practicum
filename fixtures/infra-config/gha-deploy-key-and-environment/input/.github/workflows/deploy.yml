@@ -1,0 +1,9 @@
+name: deploy
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs_on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./scripts/deploy.sh

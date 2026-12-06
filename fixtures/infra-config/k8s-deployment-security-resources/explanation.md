@@ -1,0 +1,1 @@
+A mutable `latest` image makes rollback and review ambiguous. Missing resource boundaries can crowd out other workloads, and the container security context does not enforce the intended non-root, no-privilege-execution posture. The repair is configuration-only; nothing is applied to a cluster.

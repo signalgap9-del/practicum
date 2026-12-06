@@ -1,0 +1,1 @@
+The workflow is close to correct but inherits overly broad default token behavior and can hang without a job-level timeout. The expected repair is additive and should preserve the existing trigger, runner, and test steps.

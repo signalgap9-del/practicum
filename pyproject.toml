@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "practicum"
+version = "0.1.0"
+description = "Offline-first control plane for building and verifying domain-specialized AI agents with independent oracles and replayable evidence"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [
+  { name = "Practicum Maintainers" },
+]
+keywords = ["ai-agents", "domain-specific", "infrastructure", "verification", "evidence", "offline"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = [
+  "PyYAML>=6.0,<7",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest>=8",
+  "jsonschema>=4.23,<5",
+]
+dev = [
+  "pytest>=8",
+  "ruff>=0.8",
+  "build>=1.2,<2",
+]
+
+[project.scripts]
+practicum = "practicum.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+practicum = [
+  "py.typed",
+  "demo_fixture/task.yaml",
+  "demo_fixture/explanation.md",
+  "demo_fixture/input/Dockerfile",
+  "schemas/*.json",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"

@@ -1,0 +1,47 @@
+schema_version: practicum.task/v1alpha1
+id: k8s-deployment-security-resources
+kind: kubernetes
+title: Pin the image and add container security and resource constraints
+summary: Repair a payments Deployment that uses a mutable latest image and omits resource requests/limits and required container security controls.
+input:
+  directory: input
+  files:
+    - deployment.yaml
+goal:
+  summary: Deploy the payments container with a pinned image, explicit cpu/memory requests and limits, and restrictive container securityContext settings.
+  desired:
+    container_name: payments
+    image: ghcr.io/example/payments:1.4.2
+    port: 8080
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
+    security_context:
+      runAsNonRoot: true
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+solver:
+  max_iterations: 2
+verify:
+  expectations:
+    - id: k8s.image-pinned
+      type: k8s_value
+      kind: Deployment
+      path: [spec, template, spec, containers, 0, image]
+      equals: ghcr.io/example/payments:1.4.2
+    - id: k8s.no-latest-images
+      type: k8s_no_latest_tag
+    - id: k8s.resources-complete
+      type: k8s_resources
+    - id: k8s.security-context-complete
+      type: k8s_container_security
+explanation_file: explanation.md
+metadata:
+  pack: infra-config
+  difficulty: small

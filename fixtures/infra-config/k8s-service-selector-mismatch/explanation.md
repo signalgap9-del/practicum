@@ -1,0 +1,1 @@
+The manifests are individually syntactically valid, but the Service selects `app: payment` while the pods carry `app: payments`. This class of failure requires relational validation across objects, not merely YAML parsing. The solver may edit only the copied manifest; no cluster is contacted.

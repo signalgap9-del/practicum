@@ -1,0 +1,1 @@
+`ADD` has extra archive and URL behavior that is unnecessary for local source files. The image also lacked a runtime command. The intended repair is small and explicit: use `COPY`, declare the service port, drop to the `node` user, and start the server in exec form.

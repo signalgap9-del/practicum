@@ -1,0 +1,43 @@
+schema_version: practicum.task/v1alpha1
+id: tofu-open-admin-security-group
+kind: opentofu
+title: Restrict world-open SSH ingress to the approved admin CIDR
+summary: Repair a security group whose SSH ingress accepts traffic from every IPv4 address while preserving ordinary egress behavior.
+input:
+  directory: input
+  files:
+    - main.tf
+goal:
+  summary: Restrict only the SSH administration ingress rule to the approved admin CIDR; do not rewrite unrelated egress policy.
+  desired:
+    admin_cidr: 203.0.113.10/32
+solver:
+  max_iterations: 2
+verify:
+  expectations:
+    - id: tofu.security-group-present
+      type: tofu_block_present
+      block_type: resource
+      labels: [aws_security_group, web]
+    - id: tofu.ssh-cidr-restricted
+      type: tofu_value
+      block_type: resource
+      labels: [aws_security_group, web]
+      path: [ingress, cidr_blocks, 0]
+      equals: 203.0.113.10/32
+    - id: tofu.ssh-description-preserved
+      type: tofu_value
+      block_type: resource
+      labels: [aws_security_group, web]
+      path: [ingress, description]
+      equals: SSH administration
+    - id: tofu.egress-cidr-preserved
+      type: tofu_value
+      block_type: resource
+      labels: [aws_security_group, web]
+      path: [egress, cidr_blocks, 0]
+      equals: 0.0.0.0/0
+explanation_file: explanation.md
+metadata:
+  pack: infra-config
+  difficulty: small

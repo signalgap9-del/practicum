@@ -1,0 +1,39 @@
+schema_version: practicum.task/v1alpha1
+id: gha-missing-timeout-permissions
+kind: github-actions
+title: Add least-privilege permissions and a job timeout
+summary: Repair a CI workflow that is structurally valid but lacks explicit token permissions and a bounded test job runtime.
+input:
+  directory: input
+  files:
+    - .github/workflows/ci.yml
+goal:
+  summary: Keep the existing CI behavior while adding least-privilege token permissions and a ten-minute timeout.
+  desired:
+    permissions:
+      contents: read
+    timeout_minutes: 10
+solver:
+  max_iterations: 2
+verify:
+  expectations:
+    - id: gha.permissions-contents-read
+      type: yaml_mapping_includes
+      file: .github/workflows/ci.yml
+      path: [permissions]
+      entries:
+        contents: read
+    - id: gha.test-timeout
+      type: yaml_value
+      file: .github/workflows/ci.yml
+      path: [jobs, test, timeout-minutes]
+      equals: 10
+    - id: gha.test-runner-preserved
+      type: yaml_value
+      file: .github/workflows/ci.yml
+      path: [jobs, test, runs-on]
+      equals: ubuntu-latest
+explanation_file: explanation.md
+metadata:
+  pack: infra-config
+  difficulty: small

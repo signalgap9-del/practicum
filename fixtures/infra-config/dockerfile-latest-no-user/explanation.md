@@ -1,0 +1,1 @@
+The image used an unpinned `latest` tag and continued running as root. The repair intent is deterministic dependency selection plus explicit runtime privilege reduction. The independent verifier checks both the desired instructions and baseline Dockerfile shape/lint rules; it does not trust the solver rationale.

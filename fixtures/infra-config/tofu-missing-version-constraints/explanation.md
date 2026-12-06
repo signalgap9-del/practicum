@@ -1,0 +1,1 @@
+Unconstrained core and provider versions make infrastructure changes dependent on whichever toolchain happens to run. The intended repair is declarative version pinning only. The harness parses block structure offline and never runs `tofu apply` or contacts a cloud API.

@@ -1,0 +1,1 @@
+SSH ingress open to `0.0.0.0/0` is a common infrastructure misconfiguration. The approved remediation is narrow: replace the administration ingress source with the declared admin CIDR while preserving the documented rule and the separate egress rule. This example uses documentation-range `203.0.113.10/32`, not a real customer network.

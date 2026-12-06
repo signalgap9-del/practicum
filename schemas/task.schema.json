@@ -1,0 +1,63 @@
+{
+  "$id": "https://practicum.dev/schemas/task.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "explanation": {
+      "type": "string"
+    },
+    "explanation_file": {
+      "type": "string"
+    },
+    "goal": {
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^[a-z0-9][a-z0-9.-]{1,80}$",
+      "type": "string"
+    },
+    "input": {
+      "type": "object"
+    },
+    "kind": {
+      "enum": [
+        "github-actions",
+        "dockerfile",
+        "kubernetes",
+        "opentofu"
+      ]
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "schema_version": {
+      "const": "practicum.task/v1alpha1"
+    },
+    "solver": {
+      "type": "object"
+    },
+    "summary": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "title": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "verify": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "kind",
+    "title",
+    "summary",
+    "input",
+    "goal",
+    "verify"
+  ],
+  "title": "Practicum task fixture",
+  "type": "object"
+}

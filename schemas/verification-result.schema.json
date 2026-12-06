@@ -1,0 +1,87 @@
+{
+  "$id": "https://practicum.dev/schemas/verification-result.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "checks": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "type": "object"
+          },
+          "id": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "passed",
+          "message",
+          "severity",
+          "evidence"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "completed": {
+      "type": "boolean"
+    },
+    "error": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "failed_checks": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "passed_checks": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "required_checks": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "score": {
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "verifier": {
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "verifier",
+    "passed",
+    "completed",
+    "error",
+    "score",
+    "passed_checks",
+    "failed_checks",
+    "required_checks",
+    "checks"
+  ],
+  "title": "Independent verification result",
+  "type": "object"
+}

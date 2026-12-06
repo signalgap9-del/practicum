@@ -1,0 +1,42 @@
+name: Bug report
+description: Report a reproducible defect in Practicum
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not include secrets, customer configuration, or proprietary data. Security vulnerabilities should follow SECURITY.md instead of this public form.
+  - type: input
+    id: version
+    attributes:
+      label: Version/commit
+      description: Version, commit, or local source state you ran
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Commands, fixture layout, or test case. Redact sensitive data.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Relevant evidence excerpts
+      description: Optional evidence.json or verifier output excerpts. Do not attach secrets.
+    validations:
+      required: false

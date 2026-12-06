@@ -1,0 +1,34 @@
+schema_version: practicum.task/v1alpha1
+id: k8s-service-selector-mismatch
+kind: kubernetes
+title: Align the Service selector with Deployment pod labels
+summary: Repair a multi-document manifest in which the Service selector has a singular/plural mismatch and selects no pods.
+input:
+  directory: input
+  files:
+    - app.yaml
+goal:
+  summary: Keep the existing Deployment and Service while making the Service select the payments workload labels.
+  desired:
+    selector:
+      app: payments
+solver:
+  max_iterations: 2
+verify:
+  expectations:
+    - id: k8s.service-selector-matches-workload
+      type: k8s_service_selector_matches
+    - id: k8s.service-selector-app
+      type: k8s_value
+      kind: Service
+      path: [spec, selector, app]
+      equals: payments
+    - id: k8s.deployment-label-preserved
+      type: k8s_value
+      kind: Deployment
+      path: [spec, template, metadata, labels, app]
+      equals: payments
+explanation_file: explanation.md
+metadata:
+  pack: infra-config
+  difficulty: small

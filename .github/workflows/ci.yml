@@ -1,0 +1,113 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: practicum-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Upgrade pip
+        run: python -m pip install --upgrade pip
+
+      - name: Install package
+        run: python -m pip install -e .[dev]
+
+      - name: Compile
+        run: python -m compileall -q src/practicum
+
+      - name: Lint
+        run: ruff check --no-cache src tests examples/fake_external_agent.py
+
+      - name: Test
+        run: python -m pytest
+
+      - name: Verify demo CLI path
+        run: python -m practicum demo --out .practicum/ci-demo
+
+      - name: Verify fixture suite path
+        run: python -m practicum run --suite fixtures/infra-config --out .practicum/ci-suite
+
+      - name: Upload evidence artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: practicum-evidence-${{ matrix.os }}-${{ matrix.python-version }}
+          path: .practicum/
+          if-no-files-found: error
+
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install build tooling
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install build
+
+      - name: Build distributions
+        run: python -m build
+
+      - name: Verify wheel contents
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+
+          wheels = list(Path('dist').glob('practicum-0.1.0-*.whl'))
+          if len(wheels) != 1:
+              raise SystemExit(f'expected exactly one practicum wheel, found {wheels}')
+          required = {
+              'practicum/providers/external_cli.py',
+              'practicum/demo_fixture/task.yaml',
+              'practicum/py.typed',
+              'practicum/schemas/cli-result.schema.json',
+              'practicum/schemas/evidence.schema.json',
+              'practicum/schemas/replay-result.schema.json',
+              'practicum/schemas/suite-result.schema.json',
+              'practicum/schemas/task-inspection.schema.json',
+              'practicum/schemas/task.schema.json',
+              'practicum/schemas/verification-result.schema.json',
+              'practicum/schemas/workspace-verification.schema.json',
+          }
+          with zipfile.ZipFile(wheels[0]) as wheel:
+              missing = sorted(required - set(wheel.namelist()))
+          if missing:
+              raise SystemExit('wheel is missing required package data: ' + ', '.join(missing))
+          print(f'wheel content check passed: {wheels[0]}')
+          PY
+
+      - name: Upload distributions
+        uses: actions/upload-artifact@v4
+        with:
+          name: practicum-distributions
+          path: dist/
+          if-no-files-found: error

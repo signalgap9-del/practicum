@@ -1,0 +1,42 @@
+schema_version: practicum.task/v1alpha1
+id: dockerfile-add-cmd-missing
+kind: dockerfile
+title: Replace ADD instructions and restore the service command
+summary: Repair a Node service Dockerfile that uses ADD for local files, omits an execution command, and leaves the process as root.
+input:
+  directory: input
+  files:
+    - Dockerfile
+goal:
+  summary: Use COPY for local build-context files, expose the service port, run as the existing node user, and start server.js.
+  desired:
+    base_image: node:22-alpine
+    replace_add: true
+    user: node
+    port: 3000
+    cmd:
+      - node
+      - server.js
+solver:
+  max_iterations: 2
+verify:
+  expectations:
+    - id: docker.no-add
+      type: docker_instruction_absent
+      instruction: ADD
+    - id: docker.copy-package
+      type: docker_instruction_present
+      instruction: COPY
+      argument_pattern: package\.json \./
+    - id: docker.user-is-node
+      type: docker_instruction_present
+      instruction: USER
+      argument_pattern: node
+    - id: docker.cmd-is-node-server
+      type: docker_instruction_present
+      instruction: CMD
+      argument_pattern: \["node","server\.js"\]
+explanation_file: explanation.md
+metadata:
+  pack: infra-config
+  difficulty: small

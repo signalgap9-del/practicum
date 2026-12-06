@@ -1,0 +1,75 @@
+{
+  "$id": "https://practicum.dev/schemas/cli-result.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "command": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "errors": {
+      "items": {
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "exit_code": {
+      "enum": [
+        0,
+        1,
+        2
+      ],
+      "type": "integer"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "practicum_version": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "result": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "schema_version": {
+      "const": "practicum.cli-result/v1alpha1"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "command",
+    "practicum_version",
+    "ok",
+    "exit_code",
+    "result",
+    "warnings",
+    "errors"
+  ],
+  "title": "Practicum CLI result envelope",
+  "type": "object"
+}

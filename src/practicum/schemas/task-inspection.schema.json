@@ -1,0 +1,54 @@
+{
+  "$id": "https://practicum.dev/schemas/task-inspection.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "input_files": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "input_root": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "oracle_expectations_included": {
+      "type": "boolean"
+    },
+    "role": {
+      "enum": [
+        "solver",
+        "author",
+        "verifier"
+      ]
+    },
+    "schema_version": {
+      "const": "practicum.task-inspection/v1alpha1"
+    },
+    "task_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "view": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "task_id",
+    "kind",
+    "role",
+    "input_root",
+    "input_files",
+    "oracle_expectations_included",
+    "view"
+  ],
+  "title": "Role-scoped task inspection",
+  "type": "object"
+}

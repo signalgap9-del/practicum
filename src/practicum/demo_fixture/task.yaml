@@ -1,0 +1,39 @@
+schema_version: practicum.task/v1alpha1
+id: dockerfile-latest-no-user
+kind: dockerfile
+title: Pin the Python base image and run as a non-root user
+summary: Repair a small application Dockerfile that uses python:latest, exposes no application port, and never drops privileges.
+input:
+  directory: input
+  files:
+    - Dockerfile
+goal:
+  summary: Produce a reproducible service image that uses the requested pinned base, documents the application port, and runs as the application user.
+  desired:
+    base_image: python:3.12-slim
+    user: app
+    port: 8080
+solver:
+  max_iterations: 2
+verify:
+  expectations:
+    - id: docker.base-image-pinned
+      type: docker_instruction_present
+      instruction: FROM
+      argument_pattern: python:3\.12-slim
+    - id: docker.port-exposed
+      type: docker_instruction_present
+      instruction: EXPOSE
+      argument_pattern: "8080"
+    - id: docker.user-is-app
+      type: docker_instruction_present
+      instruction: USER
+      argument_pattern: app
+    - id: docker.cmd-present
+      type: docker_instruction_present
+      instruction: CMD
+      argument_pattern: \["python","app\.py"\]
+explanation_file: explanation.md
+metadata:
+  pack: infra-config
+  difficulty: small

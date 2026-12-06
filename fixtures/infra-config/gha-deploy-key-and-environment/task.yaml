@@ -1,0 +1,57 @@
+schema_version: practicum.task/v1alpha1
+id: gha-deploy-key-and-environment
+kind: github-actions
+title: Normalize the deploy job key and add production controls
+summary: Repair a manual deployment workflow with a misspelled runs-on key, no deployment environment, no concurrency control, broad token defaults, and no timeout.
+input:
+  directory: input
+  files:
+    - .github/workflows/deploy.yml
+goal:
+  summary: Make the manual production deployment structurally valid and guarded by explicit permissions, environment, timeout, and concurrency controls.
+  desired:
+    permissions:
+      contents: read
+      id-token: write
+    timeout_minutes: 15
+    environment: production
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+solver:
+  max_iterations: 2
+verify:
+  expectations:
+    - id: gha.deploy-runs-on-normalized
+      type: yaml_value
+      file: .github/workflows/deploy.yml
+      path: [jobs, deploy, runs-on]
+      equals: ubuntu-latest
+    - id: gha.deploy-timeout
+      type: yaml_value
+      file: .github/workflows/deploy.yml
+      path: [jobs, deploy, timeout-minutes]
+      equals: 15
+    - id: gha.deploy-environment
+      type: yaml_value
+      file: .github/workflows/deploy.yml
+      path: [jobs, deploy, environment]
+      equals: production
+    - id: gha.permissions-deployment
+      type: yaml_mapping_includes
+      file: .github/workflows/deploy.yml
+      path: [permissions]
+      entries:
+        contents: read
+        id-token: write
+    - id: gha.concurrency-production
+      type: yaml_mapping_includes
+      file: .github/workflows/deploy.yml
+      path: [concurrency]
+      entries:
+        group: production-deploy
+        cancel-in-progress: false
+explanation_file: explanation.md
+metadata:
+  pack: infra-config
+  difficulty: small

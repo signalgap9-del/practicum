@@ -1,0 +1,64 @@
+{
+  "$id": "https://practicum.dev/schemas/evidence.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "artifacts": {
+      "type": "array"
+    },
+    "bundle_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "cost": {
+      "type": "object"
+    },
+    "created_at": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "environment": {
+      "type": "object"
+    },
+    "input": {
+      "type": "object"
+    },
+    "iterations": {
+      "type": "array"
+    },
+    "outcome": {
+      "type": "object"
+    },
+    "schema_version": {
+      "const": "practicum.evidence/v1alpha1"
+    },
+    "solver": {
+      "type": "object"
+    },
+    "task": {
+      "type": "object"
+    },
+    "verification": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "bundle_id",
+    "created_at",
+    "task",
+    "input",
+    "solver",
+    "iterations",
+    "verification",
+    "outcome",
+    "artifacts",
+    "environment",
+    "cost"
+  ],
+  "title": "Portable evidence bundle root object",
+  "type": "object"
+}

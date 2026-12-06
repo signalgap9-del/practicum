@@ -1,0 +1,36 @@
+name: Feature request
+description: Propose a scoped improvement to Practicum
+title: "[feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the explicit non-goals in ROADMAP.md first. Autonomous production mutation is outside the core project boundary.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What applied solver-building problem does this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Include affected contracts, CLI, verifier, evidence, or provider behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Independent verification approach
+      description: How would correctness be checked without trusting the solver?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false

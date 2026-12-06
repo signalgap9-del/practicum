@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it using these metadata.
+title: Practicum
+type: software
+version: 0.1.0
+abstract: >-
+  Offline-first solver-building harness for infrastructure configuration repair.
+  Solvers propose unified diffs, independent verifiers decide correctness, and
+  portable evidence bundles support replay without the original provider.
+license: Apache-2.0
+authors:
+  - name: Practicum Maintainers
+keywords:
+  - verification
+  - infrastructure configuration
+  - evidence
+  - solver harness

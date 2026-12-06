@@ -1,0 +1,51 @@
+{
+  "$id": "https://practicum.dev/schemas/suite-result.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "all_solved": {
+      "type": "boolean"
+    },
+    "report_path": {
+      "type": "string"
+    },
+    "results": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "practicum.suite-result/v1alpha1"
+    },
+    "status_counts": {
+      "additionalProperties": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "type": "object"
+    },
+    "suite_dir": {
+      "type": "string"
+    },
+    "summary_path": {
+      "type": "string"
+    },
+    "task_count": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema_version",
+    "suite_dir",
+    "summary_path",
+    "report_path",
+    "task_count",
+    "status_counts",
+    "all_solved",
+    "results"
+  ],
+  "title": "Suite execution result",
+  "type": "object"
+}

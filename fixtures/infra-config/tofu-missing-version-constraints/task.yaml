@@ -1,0 +1,40 @@
+schema_version: practicum.task/v1alpha1
+id: tofu-missing-version-constraints
+kind: opentofu
+title: Add OpenTofu and provider version constraints
+summary: Repair a small OpenTofu configuration that declares an AWS provider source but leaves both core and provider versions unconstrained.
+input:
+  directory: input
+  files:
+    - main.tf
+goal:
+  summary: Pin the minimum OpenTofu core version and AWS provider version without changing the example bucket resource.
+  desired:
+    required_version: ">= 1.6.0"
+    provider_name: aws
+    provider_version: ">= 5.0"
+solver:
+  max_iterations: 2
+verify:
+  expectations:
+    - id: tofu.terraform-block-present
+      type: tofu_block_present
+      block_type: terraform
+    - id: tofu.required-version
+      type: tofu_value
+      block_type: terraform
+      path: [required_version]
+      equals: ">= 1.6.0"
+    - id: tofu.aws-provider-version
+      type: tofu_value
+      block_type: terraform
+      path: [required_providers, aws, version]
+      equals: ">= 5.0"
+    - id: tofu.bucket-resource-preserved
+      type: tofu_block_present
+      block_type: resource
+      labels: [aws_s3_bucket, example]
+explanation_file: explanation.md
+metadata:
+  pack: infra-config
+  difficulty: small

@@ -1,0 +1,55 @@
+{
+  "$id": "https://practicum.dev/schemas/replay-result.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "bundle_id": {
+      "type": "string"
+    },
+    "checks": {
+      "type": "object"
+    },
+    "original_status": {
+      "type": "string"
+    },
+    "provider_invoked": {
+      "const": false
+    },
+    "replay_passed": {
+      "type": "boolean"
+    },
+    "replayed_at": {
+      "type": "string"
+    },
+    "reverified_reason": {
+      "type": "string"
+    },
+    "reverified_status": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "practicum.replay/v1alpha1"
+    },
+    "solver_invoked": {
+      "const": false
+    },
+    "verification": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "bundle_id",
+    "replayed_at",
+    "replay_passed",
+    "original_status",
+    "reverified_status",
+    "reverified_reason",
+    "checks",
+    "verification",
+    "provider_invoked",
+    "solver_invoked"
+  ],
+  "title": "Replay result",
+  "type": "object"
+}
