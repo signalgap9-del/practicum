@@ -2,7 +2,7 @@
 
 **Open research infrastructure for verifiable AI agents acting in consequential domains.**
 
-The central claim of this project: an agent is only as dependable as the independence of the machinery that checks it. Practicum is a control plane built on that claim — the solver proposes actions but never decides correctness; machine-readable verifiers judge outcomes; evidence bundles make every decision inspectable, shareable, and replayable; and verified outcomes become post-training signal, so evaluation and improvement are one loop rather than two pipelines. A domain pack defines executable tasks and independent oracles; an agent adapter runs an agent/model in an isolated workspace under that contract.
+The central claim of this project: an agent is only as dependable as the independence of the machinery that checks it. Practicum is a control plane built on that claim — the solver proposes actions but never decides correctness; machine-readable verifiers judge outcomes; evidence bundles make every decision inspectable, shareable, and replayable; and verified outcomes become post-training signal, so evaluation and improvement are one loop rather than two pipelines. A domain pack defines executable tasks and independent oracles; an agent adapter runs an agent/model in an isolated workspace under that contract. Beyond the harness itself, the project researches the structure that makes verification possible at all: **operational ontologies** — typed objects, actions, and constraints that define what an agent may do and what evidence must exist — grounded in knowledge-representation theory and the math-and-literature discipline documented in `docs/`.
 
 The first implemented domain slice targets **infrastructure configuration repair**: an agent proposes a unified diff, the patch is applied only to an isolated copy, independent verifiers decide correctness, and the run emits a portable evidence bundle. Internally, the **solver role** means any agent/model attempting the task; it is not the product identity.
 
@@ -41,7 +41,6 @@ flowchart LR
 
 The solver proposes; only the verifier disposes. The solver never sees verifier expectations, never writes outside the copied workspace, and never decides correctness.
 
-**What this is not:** production-ready software, a benchmark leaderboard, or evidence that a model can repair real infrastructure in general. The deterministic mock provider exists to exercise the harness offline — it is never presented as intelligence or as a quality measurement.
 
 Documentation map
 
