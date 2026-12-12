@@ -60,6 +60,7 @@ The depth of the project lives in `docs/` — each document is evidence-backed w
 | [docs/security-model.md](docs/security-model.md) | Trust boundaries, isolation semantics, and what the harness does and does not defend against |
 | [docs/cross-agent-compatibility.md](docs/cross-agent-compatibility.md) | Exact external-agent contract and acceptance checklist |
 | [docs/math-and-literature-map.md](docs/math-and-literature-map.md) | Implementation constitution — every component names its mathematics and verified primary literature |
+| [docs/semiconductor-equipment-standards.md](docs/semiconductor-equipment-standards.md) | SEMI standards map — SECS/GEM control channel vs EDA data channel, E120/E125/E164 equipment ontology scaffold, precision requirements |
 | [ROADMAP.md](ROADMAP.md) | Domain expansion sequence and milestones |
 | [CHANGELOG.md](CHANGELOG.md) | Version history |
 
