@@ -82,6 +82,16 @@ Consequence for schema design: a process recipe in this domain is not a flat par
 4. **RL evidence says: classical-first architecture**. RL enters as an augmentation gated by outperformance against default rules, with retraining and deployment gates. The control plane around the model is most of the system — which is the business this repository is in.
 5. **Chamber matching composes FDC+VM+R2R** and is a productionized pain with commercial proof of budget — a candidate later domain task once the virtual process pack exists.
 
+## 10. Lithography inverse problems - the ASML-grade mathematical core (2026-12-13)
+
+The inverse-problems literature where ASML-ecosystem research lives, now mapped with primary sources:
+
+**Inverse lithography / source-mask optimization (SMO)** - the canonical formulation is a regularized inverse problem: find pre-distorted input minimizing distance between printed image and target, min d(I0, T{U}), where the forward model T is convolution with the optical point-spread function composed with a sigmoid resist model. Explicitly ill-posed deconvolution, solved with regularization: augmented Lagrangian with variable splitting (HKU Optima group, Optics Express), variational level-set formulations with distance-regularized terms, pixel-based regularization enforcing near-binary manufacturable masks. The cost function structure - pattern fidelity term plus weighted regularization terms (total variation, aerial image quality, contrast) - is the template for constrained multi-objective inverse design.
+
+**Scatterometry inverse reconstruction** - the metrology workhorse: forward model is rigorous coupled-wave analysis (RCWA) solving Maxwell equations on slabbed gratings; the inverse problem estimates profile parameters by minimizing weighted residual between measured and simulated spectra. Traditional methods: library search, nonlinear regression - sensitive to initial guess, computationally intensive from repeated forward-solver calls. ML era evidence (NIST comparison study): RBF surrogates and multi-output Gaussian process regression beat library lookup with as few as 32 training points, but uncertainty quantification differs critically - GPR posterior variance can overestimate parametric uncertainty. Accuracy AND uncertainty must both be addressed - direct support for the uncertainty-mandatory schema requirement. Sketch-guided neural networks (Optics Express 2024) relax the predefined-geometry constraint of classic inverse scattering.
+
+**Industry-academia structure**: this research lives in SPIE proceedings and at imec (5,500 researchers), TU Delft Optics (ASML industrial partnership), Albany NanoTech (IBM/AMAT/TEL/ASML/Lam on-site), HKU Optima group. The holistic loop - scanner model calibrated by scatterometry feedback on printed wafers - is the industrial reference for oracle-corrected system architecture.
+
 ## Boundaries
 
 - Patents describe claimed architecture, not necessarily shipped systems; they are evidence of production design intent and constraints, weighted accordingly.
