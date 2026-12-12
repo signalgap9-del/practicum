@@ -1,0 +1,82 @@
+@prefix tf:   <https://practicum freight-network schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ============================================================
+# freight-network domain pack freight ontology — v0.1 core slice
+# Design rules:
+#   - every class exists because a query or a constraint needs it
+#   - no speculative hierarchy depth; two levels maximum here
+#   - properties carry domain/range so SHACL can close the world
+# ============================================================
+
+tf:FreightOntology a owl:Ontology ;
+    rdfs:label "tinyfoundry freight ontology" ;
+    rdfs:comment "Synthetic logistics domain for ontology-verified agent experiments." ;
+    owl:versionInfo "0.1" .
+
+# ---------- classes ----------
+
+tf:Shipment   a owl:Class ; rdfs:label "Shipment" ;
+    rdfs:comment "A unit of freight moving under one tracking identity." .
+tf:HazmatShipment a owl:Class ;
+    rdfs:subClassOf tf:Shipment ;
+    rdfs:label "Hazmat shipment" .
+
+tf:Carrier    a owl:Class ; rdfs:label "Carrier" ;
+    rdfs:comment "A company operating vehicles under contract." .
+tf:Vehicle    a owl:Class ; rdfs:label "Vehicle" .
+tf:Truck      a owl:Class ; rdfs:subClassOf tf:Vehicle .
+tf:Aircraft   a owl:Class ; rdfs:subClassOf tf:Vehicle .
+tf:Vessel     a owl:Class ; rdfs:subClassOf tf:Vehicle .
+
+tf:Facility   a owl:Class ; rdfs:label "Facility" ;
+    rdfs:comment "A physical node in the network: warehouse, port, terminal." .
+tf:Warehouse        a owl:Class ; rdfs:subClassOf tf:Facility .
+tf:Port             a owl:Class ; rdfs:subClassOf tf:Facility .
+tf:PassengerTerminal a owl:Class ; rdfs:subClassOf tf:Facility .
+
+tf:Route      a owl:Class ; rdfs:label "Route" ;
+    rdfs:comment "An ordered sequence of legs realizing a shipment plan." .
+tf:Leg        a owl:Class ; rdfs:label "Leg" ;
+    rdfs:comment "One edge of a route: single mode, origin facility to destination facility." .
+
+# ---------- object properties ----------
+
+tf:assignedTo a owl:ObjectProperty ;
+    rdfs:domain tf:Shipment ; rdfs:range tf:Vehicle ;
+    rdfs:label "assigned to" .
+tf:operatedBy a owl:ObjectProperty ;
+    rdfs:domain tf:Vehicle ; rdfs:range tf:Carrier ;
+    rdfs:label "operated by" .
+tf:currentLocation a owl:ObjectProperty ;
+    rdfs:domain tf:Shipment ; rdfs:range tf:Facility ;
+    rdfs:label "current location" ;
+    rdfs:comment "Exactly one per shipment — the invariant SHACL enforces." .
+tf:hasLeg a owl:ObjectProperty ;
+    rdfs:domain tf:Route ; rdfs:range tf:Leg .
+tf:origin a owl:ObjectProperty ;
+    rdfs:domain tf:Leg ; rdfs:range tf:Facility .
+tf:destination a owl:ObjectProperty ;
+    rdfs:domain tf:Leg ; rdfs:range tf:Facility .
+tf:plannedRoute a owl:ObjectProperty ;
+    rdfs:domain tf:Shipment ; rdfs:range tf:Route .
+tf:passesThrough a owl:ObjectProperty ;
+    rdfs:domain tf:Route ; rdfs:range tf:Facility ;
+    rdfs:comment "Derived closure: any facility touched by any leg." .
+
+# ---------- datatype properties ----------
+
+tf:weightKg a owl:DatatypeProperty ;
+    rdfs:domain tf:Shipment ; rdfs:range xsd:decimal .
+tf:capacityKg a owl:DatatypeProperty ;
+    rdfs:domain tf:Vehicle ; rdfs:range xsd:decimal .
+tf:legSequence a owl:DatatypeProperty ;
+    rdfs:domain tf:Leg ; rdfs:range xsd:integer ;
+    rdfs:comment "Position of the leg inside its route, 1-based." .
+tf:deliveryDeadline a owl:DatatypeProperty ;
+    rdfs:domain tf:Shipment ; rdfs:range xsd:dateTime .
+tf:hazmatClass a owl:DatatypeProperty ;
+    rdfs:domain tf:HazmatShipment ; rdfs:range xsd:string .
