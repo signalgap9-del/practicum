@@ -197,6 +197,8 @@ Versioned JSON Schemas live in `schemas/` and are also packaged with the wheel. 
 
 ## Architecture
 
+Visual architecture (C4 system context / container / component views) is in [docs/c4-architecture.md](docs/c4-architecture.md); the applied guide to how agents actually learn from trajectories — verification-filtered SFT, correction-pair DPO, RLVR, distillation — is in [docs/agent-posttraining-applied.md](docs/agent-posttraining-applied.md).
+
 Practicum is organized around five boundaries. In v0.1 they are implemented through fixture suites, provider interfaces, verifier interfaces, and evidence bundles; a plugin-oriented `DomainPack` packaging API is a roadmap item rather than a finished public extension point.
 
 | Boundary | Responsibility |
