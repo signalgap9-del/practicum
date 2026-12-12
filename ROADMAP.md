@@ -57,7 +57,7 @@ These are directions for specialized-agent packs, not current coverage:
 - **Infrastructure and platform operations** — stronger Kubernetes/Tofu/Docker/CI oracles, then controlled incident scenarios.
 - **Defensive cybersecurity** — vulnerability localization and patch validation in owned fixtures, differential pre/post-patch evidence, fuzzing infrastructure; no operational exploitation content.
 - **Financial-market simulation** — falsification-first research environments using market simulators and execution/backtest infrastructure; no autonomous-profit or market-manipulation claims.
-- **Biomedical and scientific workflows** — structure/property prediction pipelines, laboratory protocol simulation, imaging/model validation, and explicit wet-lab/clinical validation boundaries.
+- **Biomedical and scientific workflows** — virtual process optimization, budgeted experiment selection, structure/property prediction pipelines, laboratory protocol simulation, imaging/model validation, and explicit wet-lab/clinical validation boundaries.
 - **Chip design and hardware verification** — OpenROAD/cocotb-style RTL-to-GDS and hardware-testbench oracles, plus later FPGA/accelerator-infrastructure measurements where relevant.
 - **Inference-system operation** — serving configuration repair, throughput/latency/cost measurement, and cost per verified successful task across local/open-weight models.
 

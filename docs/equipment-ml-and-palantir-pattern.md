@@ -60,9 +60,20 @@ the models; decisions materialize as typed actions.
 ## 3. Implication for practicum's domain direction
 
 The freight-network pack stays as an oracle-verification exercise, but the
-career-aligned domain is **fab equipment**: ISA-95/SEMI-vocabulary-aligned
-synthetic equipment objects (chamber, loadlock, robot, sensor streams), lots,
-recipes — the same object/action/time-series pattern as above, fully
-synthetic, zero employer IP exposure because the vocabulary is published
-industry-standard knowledge. That is the domain pack that mirrors both the
-Palantir equipment pattern and the ASML-adjacent physics-ML surface.
+next scientifically aligned wedge should be narrower than a broad equipment
+object graph: **virtual process and experiment optimization**. The agent
+proposes process parameters or the next experiment under a fixed budget; hard
+constraints are checked before execution; a simulator or surrogate returns
+measurements with uncertainty; the outcome is replayable. This mirrors the
+strongest public evidence in semiconductor process development, materials
+autonomous experimentation, and biomanufacturing control: sequential
+decision-making under expensive experiments.
+
+Broader fab-equipment operations remain a later domain-pack direction, using
+ISA-95/SEMI-vocabulary-aligned synthetic objects such as tools, chambers,
+recipes, lots, sensors, maintenance states, and configuration revisions. That
+layer should come after the smaller optimization environment proves that the
+oracle, evidence, and repeated-trial evaluation loop are meaningful.
+
+The expanded primary-source map is in
+[scientific-industrial-ai-landscape.md](scientific-industrial-ai-landscape.md).

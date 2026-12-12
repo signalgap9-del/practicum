@@ -279,5 +279,9 @@ what makes the numbers worth anything.
   refinement; the structure of repair loops that generate DPO pairs
 - IOF Core Ontology & ISA-95 object models — the vocabulary layer when the
   domain is manufacturing (equipment, material/lot, process, recipe entities)
+- [scientific-industrial-ai-landscape.md](scientific-industrial-ai-landscape.md) —
+  primary-source map of semiconductor process optimization, computational
+  lithography, metrology, certifiable manufacturing AI, materials inverse
+  design, biomanufacturing control, and scientific-agent benchmarks
 - TRL / PEFT / vLLM documentation — the training and serving mechanics this
   repo deliberately does not reimplement
