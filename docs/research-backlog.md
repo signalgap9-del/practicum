@@ -37,3 +37,17 @@ Completed in this pass: A3–A6 (patents, FDC/VM, wet process, chamber matching)
 ## E. Currency maintenance
 
 - [ ] E1. Monthly re-verification pass: frontier model/agent benchmark shifts, new scientific-agent benchmarks, SEMI standards revisions — date-stamped updates only
+## F. Lithography/metrology inverse-problems depth (identified gap, 2026-12-13)
+
+Coverage hole found on audit: prior passes covered process equipment/etch/clean but NOT the lithography-metrology inverse-problems literature where ASML-grade research lives. Known structure now mapped:
+
+- ASML research publishes mainly in SPIE proceedings, not journals — different venue than searched so far
+- Inverse electromagnetics for EUV mask metrology: TU Delft Optics group with ASML as industrial partner (scatterometry inverse reconstruction, ptychography phase retrieval) — literally inverse problems as the industrial workhorse
+- ASML holistic lithography loop: scanner model + computational lithography + YieldStar scatterometry calibration, closing the loop on wafer data (SPIE 10.1117/12.898955, 10.1117/12.918028, 10.1117/12.917516)
+- Industry-academia structure: imec-ASML joint labs (Advanced Patterning Center, high-NA EUV lab, ~30yr collaboration); Albany NanoTech with IBM/AMAT/TEL/ASML/Lam as on-site partners; IBM+Applied+CNSE virtual-laboratory process modeling program
+- imec scale: 5,500 researchers, $5B+ pilot line — the ecosystem where equipment research actually happens
+
+- [ ] F1. SPIE computational lithography survey — SMO/ILT inverse problem formulations, what math ASML-grade teams actually use
+- [ ] F2. Scatterometry inverse reconstruction — regression schemes, sensitivity analysis, phase retrieval literature (TU Delft optics group lineage)
+- [ ] F3. Model calibration loop architecture — how YieldStar-style metrology closes the loop with scanner/computational-litho models (the calibration-feedback pattern relevant to oracle design)
+
