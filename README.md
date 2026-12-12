@@ -61,6 +61,7 @@ The depth of the project lives in `docs/` — each document is evidence-backed w
 | [docs/cross-agent-compatibility.md](docs/cross-agent-compatibility.md) | Exact external-agent contract and acceptance checklist |
 | [docs/math-and-literature-map.md](docs/math-and-literature-map.md) | Implementation constitution — every component names its mathematics and verified primary literature |
 | [docs/semiconductor-equipment-standards.md](docs/semiconductor-equipment-standards.md) | SEMI standards map — SECS/GEM control channel vs EDA data channel, E120/E125/E164 equipment ontology scaffold, precision requirements |
+| [docs/semiconductor-equipment-ai-evidence.md](docs/semiconductor-equipment-ai-evidence.md) | Production evidence map — APC/FDC patents, deployed multivariate SPC, chamber matching, wet-process optimization physics, oracle-grade simulators, RL deployment reality |
 | [ROADMAP.md](ROADMAP.md) | Domain expansion sequence and milestones |
 | [CHANGELOG.md](CHANGELOG.md) | Version history |
 
