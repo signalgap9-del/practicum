@@ -113,7 +113,20 @@ Benchmarks show that end-to-end scientific agents remain unreliable.
 
 Implication: the bottleneck is not only model intelligence. It is the reliability of tools, environment state, experiment selection, evidence, evaluation, and repair. That is exactly the layer Practicum is meant to own.
 
-## 7. Cross-domain pattern
+## 7. What frontier models can currently do
+
+The benchmark evidence supports a narrow conclusion: frontier agents are becoming strong at machine-learning engineering, but remain weak at evidence-bounded scientific discovery.
+
+- [MLE-bench](https://github.com/openai/mle-bench/) measures end-to-end machine-learning engineering across 75 Kaggle competitions. On the official leaderboard snapshot reported in the repository, an AIBuildAI harness using Claude Opus 4.6 reached 63.11% any-medal performance over the full suite with a 24-hour budget. This is strong evidence that frontier agents can prepare data, train models, run experiments, and iterate in competition-shaped ML workflows. It is not evidence that they can autonomously conduct scientific research.
+- [MLAgentBench](https://proceedings.mlr.press/v235/huang24y.html) reported Claude v3 Opus as the best evaluated agent at 37.5% average success. The important result is the variance: success reached 100% on well-established older tasks but fell to 0% on some newer Kaggle-style tasks. The bottleneck is not only coding; it is long-horizon experiment planning and hallucination control.
+- [ScienceAgentBench](https://proceedings.iclr.cc/paper_files/paper/2025/file/f12b4df26344f3be803c06b555252efe-Paper-Conference.pdf) reports much lower performance on data-driven scientific discovery. The original paper's best agent solved 32.4% independently and 34.3% with expert-provided knowledge. The current [HAL leaderboard](https://hal.cs.princeton.edu/scienceagentbench) shows the same regime: top results are around one-third task success, with Claude Opus 4.1 rows around 26–27% depending on settings.
+- [D3-Gym](https://arxiv.org/html/2604.27977v3) reports a useful separation: Claude Opus 4.6 achieved 36% evaluation success but only 78.66% execution success on a sampled scientific-task subset. Even when code runs, scientifically correct outputs remain much harder.
+
+Implication: Opus-class models are already useful as experiment operators and ML engineers under strong harnesses. They are not autonomous scientists. The marginal value of a domain pack is therefore not making the model sound smarter; it is making the environment, tools, constraints, evidence, and evaluation reliable enough that model capability can be measured and improved.
+
+Ontology enters here as the machine-readable boundary around the model: valid tools, valid inputs, object relations, experiment state, provenance, constraints, and admissible actions. Without that structure, the agent can produce plausible programs or explanations while silently violating the scientific workflow. With it, failures become typed and repairable, and successful trajectories become reusable training evidence.
+
+## 8. Cross-domain pattern
 
 Across semiconductor, aerospace, materials, and bio, the same architecture appears:
 
@@ -140,7 +153,7 @@ The domain-specific model matters, but the reusable control-plane problems are c
 5. measure repeated reliability rather than single-pass success;
 6. convert verified outcomes into training signal.
 
-## 8. Consequences for Practicum domain packs
+## 9. Consequences for Practicum domain packs
 
 ### Priority A: virtual process optimization pack
 
@@ -195,7 +208,7 @@ This tests whether agents can operate domain tools reliably before claiming auto
 
 Avoid starting with broad fab operations or full autonomous science. Those environments have too many moving parts to isolate whether the agent, oracle, or environment model failed. The first scientific/industrial pack should be small enough to replay and adversarially inspect.
 
-## 9. What this changes in the post-training loop
+## 10. What this changes in the post-training loop
 
 The process-optimization and experiment-selection tasks generate a richer trajectory type than patch repair:
 
@@ -216,7 +229,7 @@ This supports the same post-training stages described in [agent-posttraining-app
 - cost-to-target and constraint satisfaction become verifiable rewards;
 - strict pass^k tests whether the policy is reliably economical, not merely lucky once.
 
-## 10. Boundaries
+## 11. Boundaries
 
 - This document does not claim Practicum currently implements semiconductor, materials, aerospace, or biomanufacturing packs.
 - References to companies and papers are evidence of research direction, not endorsements or indications of access to proprietary data.
