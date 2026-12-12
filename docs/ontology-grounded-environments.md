@@ -186,3 +186,5 @@ requires care to keep clear of employer IP.
 - Palantir OSDK/action-type documentation — public developer docs
 - IOF Core (BFO-aligned), NISTIR 8035 (product data sheet ontology),
   ISO 23247 (digital twin framework) — standards references
+
+See also [ontology-engineering-foundations.md](ontology-engineering-foundations.md) for the formal KR/database-theory foundations (existential rules, OBDA, certain answers) and the contested-environment stress test behind these implementation patterns.
