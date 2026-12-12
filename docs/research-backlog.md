@@ -1,0 +1,37 @@
+# Research backlog — verified-evidence checklist
+
+Working contract: every item ends with verified primary sources (DOI-resolved, author-vetted) written into the relevant docs. No implementation from memory. Status: `[ ]` open, `[~]` partial, `[x]` done.
+
+## A. Semiconductor equipment data modeling (highest priority)
+
+- [x] A1. SEMI standards map verified — SECS/GEM vs EDA two-channel, E120/E125/E164, ISA-95 correction → `docs/semiconductor-equipment-standards.md`
+- [ ] A2. E120 CEM object hierarchy in detail — equipment/module/submodule types, parameters, events, state machines. Sources: SEMI E120 spec (paywall — check library/patent citations for structure), Cimetrix EDA documentation series, PEER Group technical papers
+- [ ] A3. Patents on equipment data models and process control — target assignees: Applied Materials, Lam Research, KLA, ASML, Tokyo Electron. Search: Google Patents for "equipment data acquisition", "fault detection classification semiconductor", "run-to-run control" — patents reveal production architecture papers don't
+- [ ] A4. FDC/VM production papers — multivariate SPC in fabs (Hotelling T², PCA/SPE implementations), virtual metrology accuracy studies. Vet authors: university fabs-imbedded groups (e.g., UC Berkeley, UT Austin), PDF Solutions, Lam/Applied/KLA research arms
+- [ ] A5. Wet process/cleaning equipment specifics — the mid-tier Korean maker domain: what data these tools emit, what failure modes matter, published process-control research for cleaning/coat-develop tracks
+- [ ] A6. Chamber matching / tool-to-tool variation literature — statistical methods used in production
+
+## B. Ontology and data modeling depth
+
+- [ ] B1. IOF-Core / BFO usage in manufacturing — Airbus OntoCommons case depth check: what they axiomatized vs what stayed informal
+- [ ] B2. OPC UA companion specifications vs SEMI overlap — what equipment makers actually deploy
+- [ ] B3. QIF (Quality Information Framework) deep read — NIST measurement/quality data model; precision-schema design reference
+- [ ] B4. Existing equipment-ontology open implementations audit — anything reuse-able before writing our own schema
+
+## C. Process/manufacturing methods research (papers + patents)
+
+- [ ] C1. Recipe optimization production evidence beyond AppliedPRO — additional verified cases with numbers
+- [ ] C2. Surrogate/digital-twin of process chambers — published validated simulators usable as oracle substrates (license-checked)
+- [ ] C3. RL in production control — honest inventory of what has actually shipped vs simulation-only claims
+- [ ] C4. Manufacturing-methods patents in cleaning/wet process — how process knowledge is encoded in patents (recipes, parameter windows, constraints)
+
+## D. Architecture implementation prep
+
+- [ ] D1. Ontop + Graal hands-on read — APIs, mapping formats (R2RML), what their correctness evidence looks like
+- [ ] D2. pySHACL validation semantics — closed-world nuances, performance characteristics
+- [ ] D3. Palantir OSDK generated-client pattern — how per-ontology typed interfaces are generated, applicable design
+- [ ] D4. P0–P3 implementation inventory into ROADMAP.md as committed milestones
+
+## E. Currency maintenance
+
+- [ ] E1. Monthly re-verification pass: frontier model/agent benchmark shifts, new scientific-agent benchmarks, SEMI standards revisions — date-stamped updates only
