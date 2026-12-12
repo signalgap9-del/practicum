@@ -84,7 +84,11 @@ This document complements [scientific-industrial-ai-landscape.md](scientific-ind
 
 The connection is not accidental: ontology-mediated query answering's "certain answers" semantics — report only what is entailed in every model consistent with the evidence — is the logical version of evidence-bounded inference, the exact capability scientific-agent benchmarks show models still lack.
 
-## 7. Reading guide and depth assessment
+## 7. Data engineering as the integration layer
+
+Theory aside, the dominant cost of operational ontology in practice is data engineering: parsing what sources actually emit and mapping it into the schema. In semiconductor equipment environments the source physics is defined by standards — SECS/GEM (SEMI E4/E5/E30/E37) for equipment-to-host communication, OPC UA for industrial interoperability, ISA-95 for enterprise-control integration. Equipment logs, PLC traces, recipes, and maintenance records each live in different systems with different vocabularies, and none of it arrives clean. In ontology terms this is the mapping layer of OBDA — the declarative connection between source schemas and the conceptual schema — and it is where most project effort actually goes. Schema design that ignores this layer is decoration: the ontology must be shaped by what sources can actually produce, at what rates, with what noise.
+
+## 8. Reading guide and depth assessment
 
 Two different mathematical cores are involved in Practicum's overall direction, and they should not be conflated:
 
@@ -93,8 +97,9 @@ Two different mathematical cores are involved in Practicum's overall direction, 
 
 Practicum's infrastructure position sits deliberately at the intersection: the control plane needs the logic/discrete core deeply, and the continuous/probabilistic core at literacy level sufficient to understand what simulators and verifiers compute. Domain-depth continuous mathematics is the domain expert's side of the interface; the control plane's job is to make their models, constraints, and evidence machine-checkable and replayable.
 
-## 8. Boundaries
+## 9. Boundaries
 
+- Section numbering note: this document's section 7 was added after initial publication.
 - This document does not claim Practicum implements existential rules, OWL reasoning, bitemporal storage, or defense-grade provenance today. Current domain packs use far simpler object models.
 - The defense references are included as stress-test evidence for evidence-aware schema design, not as a target domain.
 - Palantir documentation describes a commercial system; references are architectural evidence, not endorsement, and no proprietary information is involved.
