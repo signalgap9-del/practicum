@@ -17,6 +17,50 @@ DomainPack → isolated Environment → AgentAdapter → artifact/patch proposal
 
 > **Boundary:** Practicum performs patch generation and offline validation only. It does not mutate production systems, apply cloud changes, contact a cluster, push branches, or execute generated shell commands.
 
+## At a glance
+
+| | |
+|---|---|
+| **Status** | Alpha v0.1 — core loop, evidence, replay, and post-training spine implemented |
+| **First domain slice** | Infrastructure configuration repair (GitHub Actions, Dockerfile, Kubernetes, OpenTofu/Terraform) |
+| **Fixture suite** | 8 offline repair tasks; deterministic mock provider exercises the harness with no API keys |
+| **Runtime** | Python 3.11+, single `pip install -e .`, no network required for demo/tests/replay |
+| **Hard boundary** | Patch generation + offline validation only — never production mutation |
+| **License** | Apache-2.0 |
+
+```mermaid
+flowchart LR
+    DP[DomainPack<br/>tasks + fixtures + expectations] --> ENV[Isolated workspace<br/>copied inputs only]
+    ENV --> AA[AgentAdapter<br/>mock / endpoint / external CLI]
+    AA -->|unified diff| ORA[Independent oracle<br/>domain verifiers]
+    ORA -->|checks + verdict| EB[EvidenceBundle<br/>hashes, patches, replay spec]
+    EB --> RP[Replay<br/>re-verify without provider]
+    EB --> LP[Improvement loop<br/>filtered SFT / correction DPO / pass^k gates]
+    LP -.-> AA
+```
+
+The solver proposes; only the verifier disposes. The solver never sees verifier expectations, never writes outside the copied workspace, and never decides correctness.
+
+## Documentation map
+
+The depth of the project lives in `docs/` — each document is evidence-backed with primary sources and explicit boundaries.
+
+| Document | Contents |
+|---|---|
+| [docs/c4-architecture.md](docs/c4-architecture.md) | Visual architecture: system context, container, and component views |
+| [docs/training-loop-architecture.md](docs/training-loop-architecture.md) | The post-training control plane: evidence → datasets → training → pass^k promotion |
+| [docs/agent-posttraining-applied.md](docs/agent-posttraining-applied.md) | How agents actually learn from trajectories — verification-filtered SFT, correction-pair DPO, RLVR mechanics, distillation |
+| [docs/ontology-grounded-environments.md](docs/ontology-grounded-environments.md) | Oracle infrastructure mechanics — NIST OntoSTEP/QIF, SHACL-as-oracle, MCP+ontology access, Palantir action-type pattern |
+| [docs/ontology-engineering-foundations.md](docs/ontology-engineering-foundations.md) | The formal theory — existential rules, ontology-mediated query answering, certain answers, bitemporal/provenance/uncertainty modeling |
+| [docs/scientific-industrial-ai-landscape.md](docs/scientific-industrial-ai-landscape.md) | Primary-source research landscape — computational lithography, metrology, process optimization, certifiable manufacturing AI, materials inverse design, biomanufacturing control, scientific-agent benchmarks |
+| [docs/equipment-ml-and-palantir-pattern.md](docs/equipment-ml-and-palantir-pattern.md) | Equipment-domain ML direction and why the next wedge is virtual process/experiment optimization |
+| [docs/moe-posttraining-plan.md](docs/moe-posttraining-plan.md) | Dense-vs-MoE training tracks, MoE routing hazards, agent-workload serving priorities |
+| [docs/component-selection.md](docs/component-selection.md) | Backend component rationale (vLLM serving, subprocess training, TRL trainers) |
+| [docs/security-model.md](docs/security-model.md) | Trust boundaries, isolation semantics, and what the harness does and does not defend against |
+| [docs/cross-agent-compatibility.md](docs/cross-agent-compatibility.md) | Exact external-agent contract and acceptance checklist |
+| [ROADMAP.md](ROADMAP.md) | Domain expansion sequence and milestones |
+| [CHANGELOG.md](CHANGELOG.md) | Version history |
+
 ## Project status
 
 **Alpha-quality v0.1 local slice.** The core loop, deterministic mock provider, verifier interfaces, eight fixture tasks, evidence bundles, replay, CLI, and tests are implemented. This is not production-ready software, not a benchmark leaderboard, and not evidence that a model can repair real infrastructure in general.
