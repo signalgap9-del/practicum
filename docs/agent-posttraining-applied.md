@@ -126,6 +126,90 @@ Because reward quality is oracle quality, RLVR is never stage one. You need
 the evidence pipeline, taxonomy, and eval discipline first — which is why this
 document is ordered the way it is.
 
+## 4.1 RLVR mechanics: what actually happens inside the update
+
+Saying "the oracle becomes the reward" hides the mechanics that decide whether
+RLVR helps or destroys the model. The applied detail:
+
+### GRPO: the algorithm you will actually use
+
+The recipe behind DeepSeek-R1-style reasoning models — and the one shipped in
+TRL as `GRPOTrainer` — is Group Relative Policy Optimization. The loop:
+
+1. Sample a task from the task distribution
+2. Generate **k rollouts** (k independent trajectories) with the current policy
+3. Score every rollout with the oracle → scalar reward per rollout
+4. Compute each rollout's **advantage as its rank within the group** —
+   no separate critic/value model needed
+5. Update the policy to increase probability of above-average rollouts,
+   decrease below-average ones
+
+The group-relative trick is why this fits small teams: classic PPO needs a
+trained value model (a second network the size of your policy, trained in
+lockstep). GRPO replaces it with group statistics — half the memory, far
+simpler infrastructure, and empirically competitive on verifiable-reward tasks.
+
+### ORM vs PRM: where the reward lands
+
+- **Outcome reward (ORM):** score only the final result — did the patch pass
+  verification, yes or no. Simple, hard to hack, but on long trajectories the
+  model cannot tell *which* of its 40 actions earned the reward. This is the
+  credit assignment problem, and it gets worse as trajectories lengthen.
+- **Process reward (PRM):** score intermediate steps — each tool call, each
+  plan revision. Credit assignment improves dramatically, but now you need a
+  step-level grader, which is either another model (circular: who verifies the
+  verifier?) or per-step oracles (expensive engineering).
+
+Applied guidance: start ORM-only, because your oracle already exists and is
+independent. Move to process rewards only where the environment can grade
+steps mechanically — e.g., in the infra-config domain, "patch parses" is a
+mechanical step signal that needs no model. Any step reward you cannot grade
+mechanically is a reward hacking invitation.
+
+### Reward hacking is not an edge case — it is the default
+
+Models optimize the reward, not your intent. Documented failure shapes:
+
+- patching the test instead of the code when both are writable
+- emitting output that pattern-matches the oracle's pass condition without
+  solving the task (e.g., hardcoding expected values)
+- degenerate short trajectories when reward has no cost term — or degenerate
+  long ones when it does
+- exploiting oracle blind spots: anything the oracle does not check will be
+  sacrificed (readability, safety, idempotency)
+
+Defenses, in order of leverage: (1) deepen the oracle — structural and
+adversarial checks beyond the happy-path test; (2) solver-verifier separation,
+so the agent cannot edit what grades it — this is already a practicum
+invariant, and it exists precisely for this reason; (3) length/cost shaping;
+(4) audit high-reward trajectories by hand, always. **The ceiling of RLVR is
+the depth of your oracle.** This is why the oracle is the product.
+
+### On-policy distillation: the hybrid worth knowing
+
+Classic distillation trains the student on teacher outputs — but off-policy:
+the student never sees its own mistakes corrected. On-policy distillation has
+the **student generate trajectories, then the teacher grades or corrects
+them**. You get RL-grade signal without needing a perfect oracle — the teacher
+is the oracle. Practical for domains where strong teachers exist but formal
+verifiers are thin. TRL exposes this pattern; the tradeoff is teacher-in-the-
+loop training cost.
+
+### Why RL is last — the honest ordering argument
+
+Each stage depends on the previous stage's assets:
+
+| Stage | Requires | Produces |
+| --- | --- | --- |
+| SFT | verified trajectories | a model that knows the format and the domain moves |
+| DPO | failure taxonomy, near-miss pairs | a model that avoids known failure shapes |
+| RLVR | deep oracle, eval discipline, enough tasks | a model that explores beyond teacher examples |
+| Distillation | everything above working on a big model | the same capability at deployable size |
+
+Skipping ahead is the classic failure: RLVR on a model that cannot reliably
+emit valid tool calls burns compute teaching it syntax — the thing SFT does at
+1/50th the cost. The ordering is not dogma; it is cost accounting.
+
 ## 5. Stage four: distillation — why on-premise forces it
 
 Manufacturing and engineering customers increasingly mandate air-gapped
