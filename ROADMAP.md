@@ -75,3 +75,31 @@ These are directions for specialized-agent packs, not current coverage:
 - "AI fixed your cloud" marketing claims.
 - Benchmark numbers without independently meaningful tasks and methodology.
 - A general replacement for Terraform/OpenTofu, Kubernetes, CI, or cloud-native validation tools.
+
+## Research-informed implementation inventory (2026-12)
+
+Sequenced build items derived from the verified evidence base (`docs/semiconductor-equipment-ai-evidence.md`, `docs/math-and-literature-map.md`). Rule: literature citations land in the map before implementation starts.
+
+**P0 - verification depth (upgrades existing code)**
+- numeric tolerance + reference + reason-per-tolerance in verifiers, replacing boolean-only verdicts where numeric comparison exists
+- frozen regression bands on evidence re-verification
+- generated verification-evidence document (oracle page) from test/fixture results
+
+**P1 - ontology first slice**
+- object/link type schema over current fixture objects, SHACL shapes as constraints
+- pySHACL validation integrated as a verifier - the first ontology-grounded oracle
+- provenance fields (source, confidence, valid-time) in the evidence schema, per QIF/defense-derived requirements
+
+**P2 - action layer (not available open-source anywhere)**
+- action-type specification: parameterized actions with SHACL pre/postconditions
+- domain-pack schema to typed solver interface generator (the Palantir OSDK pattern)
+
+**P3 - integration and post-training bridge**
+- Ontop pilot mapping a SQL fixture as a virtual knowledge graph
+- trajectory schema: action executions to (state, action, verdict) triples as post-training datasets
+
+**Domain-pack candidates in evidence order**
+1. wet-process virtual optimization - strongest evidence base (DOE factor structure, PRE/damage/etch multi-objective physics, regime-encoded recipes)
+2. chamber-matching task family - once virtual process infrastructure exists
+3. SECS/GEM equipment simulator as in-house oracle substrate - license-clean by construction
+
