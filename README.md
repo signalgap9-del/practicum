@@ -41,7 +41,9 @@ flowchart LR
 
 The solver proposes; only the verifier disposes. The solver never sees verifier expectations, never writes outside the copied workspace, and never decides correctness.
 
-## Documentation map
+**What this is not:** production-ready software, a benchmark leaderboard, or evidence that a model can repair real infrastructure in general. The deterministic mock provider exists to exercise the harness offline — it is never presented as intelligence or as a quality measurement.
+
+Documentation map
 
 The depth of the project lives in `docs/` — each document is evidence-backed with primary sources and explicit boundaries.
 
@@ -61,36 +63,7 @@ The depth of the project lives in `docs/` — each document is evidence-backed w
 | [ROADMAP.md](ROADMAP.md) | Domain expansion sequence and milestones |
 | [CHANGELOG.md](CHANGELOG.md) | Version history |
 
-## Project status
-
-**Alpha-quality v0.1 local slice.** The core loop, deterministic mock provider, verifier interfaces, eight fixture tasks, evidence bundles, replay, CLI, and tests are implemented. This is not production-ready software, not a benchmark leaderboard, and not evidence that a model can repair real infrastructure in general.
-
-## Why it exists
-
-Applied agent systems often fail at the seam between a plausible model answer and a safe engineering decision. Practicum exists to make that seam explicit:
-
-- solvers may propose changes, but cannot mark themselves correct;
-- verifiers are independent and machine-readable;
-- patches are confined to copied inputs;
-- failures produce actionable evidence rather than a pass/fail shrug;
-- replay can re-check a bundle without the original model, provider, API key, or network.
-
-The deterministic mock provider is intentionally narrow. It exists to exercise the harness offline. It is not presented as intelligence or as a quality measurement.
-
-A slice-1 post-training control-plane spine is also implemented under `practicum.loop`: evidence bundles become solver-visible traces, classified failures, verification-filtered positive/correction datasets, digest-only mock checkpoints, strict pass^k promotion gates, and replayable loop evidence. Real backend adapters (`loop/backends/`: live-endpoint eval, vLLM serving, subprocess training) and a copy-pasteable GPU bundle (`runpod/` with runbook, TRL trainers, pinned environment) are included; component rationale is in `docs/component-selection.md`. Mock fixture scores remain wiring tests, never model-quality claims. Slice-2 preparation — dense-vs-MoE tracks (Mistral Small 24B vs Qwen3-30B-A3B), MoE routing hazards, and agent-workload serving priorities — is in `docs/moe-posttraining-plan.md` with validated profiles in `examples/loop-configs/`. See `docs/training-loop-architecture.md`.
-
-## Ecosystem integration posture
-
-The project is designed to be useful to AI engineers and startups without tying itself to one model vendor or one coding agent:
-
-- **Bring your own agent.** Claude Code, Codex, OpenHands-style tools, other CLI agents, CI jobs, and custom harnesses can use the shell/JSON contract. The provider layer can also execute Claude Code, Codex, or a trusted custom CLI against a disposable workspace copy and convert its edits back into the runner's patch contract.
-- **Bring your own model.** The provider seam is intended for OpenAI-compatible APIs, local serving engines such as vLLM/SGLang/Ollama, Hugging Face-hosted or downloaded models, and post-training experiments. Only the mock and an experimental OpenAI-compatible adapter exist in the current slice; the rest are integration targets, not supported claims.
-- **Bring your own oracle.** Domain packs should wrap real tools — tests, simulators, static analyzers, EDA flows, market simulators, laboratory protocol validators, serving measurements — rather than asking a model to grade itself.
-- **Emit portable evidence.** JSON schemas, exit codes, evidence bundles, and replay are the interoperability layer. MCP servers, IDE plugins, hosted dashboards, or Hugging Face datasets/spaces can be thin adapters over that layer later.
-
-The project will not claim an integration until it has been exercised. “Compatible” currently means CLI/API/filesystem-contract compatible, not certified by any vendor.
-
-## Quickstart
+Quickstart
 
 Requires Python 3.11+.
 
@@ -152,7 +125,7 @@ practicum replay .practicum/demo/<bundle-directory>
 
 Replay validates artifact hashes, recomputes the bundled input hash, reconstructs the embedded task specification, and reruns the independent verifier against `artifacts/final`. It does not invoke the original solver or provider.
 
-## CLI
+CLI
 
 ```text
 practicum demo [--out DIR] [--format text|json]
@@ -187,7 +160,7 @@ practicum run --task fixtures/infra-config/dockerfile-latest-no-user \
 
 There is no default commercial endpoint and no embedded credential. If a deployment needs a bearer token, `--openai-api-key-env NAME` names an environment variable; the value is never written to evidence.
 
-## Use from coding agents
+Use from coding agents
 
 Practicum is CLI-first and vendor-neutral. Claude Code, Devin, Codex-style tools, OpenHands, shell scripts, CI jobs, and custom local agents can all use the same contract without a vendor-specific plugin. Removing every vendor-specific hidden directory still leaves the project fully usable.
 
@@ -239,7 +212,7 @@ The solver-role inspection omits verifier expectations. This is protocol hygiene
 
 Versioned JSON Schemas live in `schemas/` and are also packaged with the wheel. `practicum schema list` shows identifiers; `practicum schema print cli-result` prints a raw schema for a consumer. The current schemas are alpha contracts: required keys and version markers are stable, while some nested objects remain intentionally permissive until the v0.2 hardening milestone. See `docs/cross-agent-compatibility.md` for the exact external-agent contract and acceptance checklist.
 
-## Architecture
+Architecture
 
 Visual architecture (C4 system context / container / component views) is in [docs/c4-architecture.md](docs/c4-architecture.md); the applied guide to how agents actually learn from trajectories — verification-filtered SFT, correction-pair DPO, RLVR/GRPO mechanics, distillation — is in [docs/agent-posttraining-applied.md](docs/agent-posttraining-applied.md). The oracle-infrastructure research synthesis — NIST OntoSTEP/STP2OWL/QIF, SHACL-as-oracle, MCP+ontology access patterns, the Palantir action-type pattern — is in [docs/ontology-grounded-environments.md](docs/ontology-grounded-environments.md). The scientific and industrial AI research landscape — computational lithography, metrology, process optimization, certifiable manufacturing AI, materials inverse design, biomanufacturing control, and scientific-agent benchmarks — is in [docs/scientific-industrial-ai-landscape.md](docs/scientific-industrial-ai-landscape.md). The formal theory behind the ontology work — existential rules, ontology-mediated query answering, bitemporal/provenance/uncertainty modeling, and operational-ontology architecture — is in [docs/ontology-engineering-foundations.md](docs/ontology-engineering-foundations.md).
 
@@ -275,7 +248,7 @@ The runner copies `input/` into `<bundle>/workspace` before the solver is invoke
 
 Original fixture inputs are hashed before and after the run. Evidence records `input.source_unchanged`; a mismatch is a hard runner error, not a warning.
 
-## Status semantics
+Status semantics
 
 Terminal statuses are exact and contractual:
 
@@ -289,7 +262,7 @@ Terminal statuses are exact and contractual:
 
 Malformed patches that do not cross a safety boundary are ordinary apply errors. If no earlier candidate exists they lead to `blocked`; if an earlier candidate exists, final status still describes that actual workspace after bounded repair.
 
-## Agent/solver boundary
+Agent/solver boundary
 
 A solver provider implements one operation:
 
@@ -307,7 +280,7 @@ The provider may read the isolated workspace and provider-visible goal. It must 
 
 The in-process Python interface is a **trust boundary for composition**, not a sandbox against malicious native code. Strong process/container isolation is a later milestone. See `docs/security-model.md`.
 
-## Verifier contract
+Verifier contract
 
 A verifier implements:
 
@@ -326,7 +299,7 @@ The v0.1 infrastructure verifier includes:
 
 The HCL parser is not a substitute for `tofu validate`; it is an offline structural oracle suitable for these small fixtures.
 
-## Evidence and replay
+Evidence and replay
 
 Every run writes a bundle containing:
 
@@ -354,7 +327,7 @@ workspace/                isolated working copy used during the run
 
 Replay writes `replay.json` and `replay-report.md`. A replay passes only when artifact integrity, input hash, verifier completion, and status consistency all hold.
 
-## Fixture suite
+Fixture suite
 
 The initial suite contains eight small but realistic repair tasks:
 
@@ -367,7 +340,32 @@ The initial suite contains eight small but realistic repair tasks:
 
 These are regression fixtures for the harness. They are not a benchmark scoreboard and must not be quoted as model performance. In local validation the deterministic rules solve all eight because the fixtures were designed around those rules; independent verification still decides each result.
 
-## Limitations
+Why it exists
+
+Applied agent systems often fail at the seam between a plausible model answer and a safe engineering decision. Practicum exists to make that seam explicit:
+
+- solvers may propose changes, but cannot mark themselves correct;
+- verifiers are independent and machine-readable;
+- patches are confined to copied inputs;
+- failures produce actionable evidence rather than a pass/fail shrug;
+- replay can re-check a bundle without the original model, provider, API key, or network.
+
+The deterministic mock provider is intentionally narrow. It exists to exercise the harness offline. It is not presented as intelligence or as a quality measurement.
+
+A slice-1 post-training control-plane spine is also implemented under `practicum.loop`: evidence bundles become solver-visible traces, classified failures, verification-filtered positive/correction datasets, digest-only mock checkpoints, strict pass^k promotion gates, and replayable loop evidence. Real backend adapters (`loop/backends/`: live-endpoint eval, vLLM serving, subprocess training) and a copy-pasteable GPU bundle (`runpod/` with runbook, TRL trainers, pinned environment) are included; component rationale is in `docs/component-selection.md`. Mock fixture scores remain wiring tests, never model-quality claims. Slice-2 preparation — dense-vs-MoE tracks (Mistral Small 24B vs Qwen3-30B-A3B), MoE routing hazards, and agent-workload serving priorities — is in `docs/moe-posttraining-plan.md` with validated profiles in `examples/loop-configs/`. See `docs/training-loop-architecture.md`.
+
+Ecosystem integration posture
+
+The project is designed to be useful to AI engineers and startups without tying itself to one model vendor or one coding agent:
+
+- **Bring your own agent.** Claude Code, Codex, OpenHands-style tools, other CLI agents, CI jobs, and custom harnesses can use the shell/JSON contract. The provider layer can also execute Claude Code, Codex, or a trusted custom CLI against a disposable workspace copy and convert its edits back into the runner's patch contract.
+- **Bring your own model.** The provider seam is intended for OpenAI-compatible APIs, local serving engines such as vLLM/SGLang/Ollama, Hugging Face-hosted or downloaded models, and post-training experiments. Only the mock and an experimental OpenAI-compatible adapter exist in the current slice; the rest are integration targets, not supported claims.
+- **Bring your own oracle.** Domain packs should wrap real tools — tests, simulators, static analyzers, EDA flows, market simulators, laboratory protocol validators, serving measurements — rather than asking a model to grade itself.
+- **Emit portable evidence.** JSON schemas, exit codes, evidence bundles, and replay are the interoperability layer. MCP servers, IDE plugins, hosted dashboards, or Hugging Face datasets/spaces can be thin adapters over that layer later.
+
+The project will not claim an integration until it has been exercised. “Compatible” currently means CLI/API/filesystem-contract compatible, not certified by any vendor.
+
+Limitations
 
 Important v0.1 limitations:
 
@@ -379,10 +377,10 @@ Important v0.1 limitations:
 - timestamps and wall-clock durations make evidence files non-byte-identical across runs even though mock solver decisions are deterministic;
 - the packaged demo uses a small embedded copy of one fixture; the full suite remains source-tree/data-pack input rather than installed package data.
 
-## Roadmap
+Roadmap
 
 Near-term milestones are documented in `ROADMAP.md`: stronger patch compatibility, external verifier adapters, process isolation, solver-pack schema hardening, replay fixtures, and release infrastructure. The roadmap intentionally excludes autonomous production mutation.
 
-## Contributing and governance
+Contributing and governance
 
 See `CONTRIBUTING.md`, `GOVERNANCE.md`, `MAINTAINERS.md`, and `SECURITY.md`. The project uses Apache-2.0 (`LICENSE`). Changes should include tests and documentation when they alter contracts; verifier or evidence schema changes require particular care because they affect replay compatibility.
