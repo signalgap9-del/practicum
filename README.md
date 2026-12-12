@@ -1,8 +1,8 @@
 # Practicum
 
-**Open infrastructure for domain-specialized AI agents.**
+**Open research infrastructure for verifiable AI agents acting in consequential domains.**
 
-Practicum is a vendor-neutral control plane for building, running, evaluating, and improving AI agents that do real domain work. A domain pack defines executable tasks and independent oracles; an agent adapter runs an agent/model in an isolated workspace; the resulting artifacts are checked by domain-specific verification; evidence bundles make the outcome inspectable, shareable, and replayable.
+The central claim of this project: an agent is only as dependable as the independence of the machinery that checks it. Practicum is a control plane built on that claim — the solver proposes actions but never decides correctness; machine-readable verifiers judge outcomes; evidence bundles make every decision inspectable, shareable, and replayable; and verified outcomes become post-training signal, so evaluation and improvement are one loop rather than two pipelines. A domain pack defines executable tasks and independent oracles; an agent adapter runs an agent/model in an isolated workspace under that contract.
 
 The first implemented domain slice targets **infrastructure configuration repair**: an agent proposes a unified diff, the patch is applied only to an isolated copy, independent verifiers decide correctness, and the run emits a portable evidence bundle. Internally, the **solver role** means any agent/model attempting the task; it is not the product identity.
 
@@ -60,6 +60,7 @@ The depth of the project lives in `docs/` — each document is evidence-backed w
 | [docs/component-selection.md](docs/component-selection.md) | Backend component rationale (vLLM serving, subprocess training, TRL trainers) |
 | [docs/security-model.md](docs/security-model.md) | Trust boundaries, isolation semantics, and what the harness does and does not defend against |
 | [docs/cross-agent-compatibility.md](docs/cross-agent-compatibility.md) | Exact external-agent contract and acceptance checklist |
+| [docs/math-and-literature-map.md](docs/math-and-literature-map.md) | Implementation constitution — every component names its mathematics and verified primary literature |
 | [ROADMAP.md](ROADMAP.md) | Domain expansion sequence and milestones |
 | [CHANGELOG.md](CHANGELOG.md) | Version history |
 
